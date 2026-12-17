@@ -1,0 +1,12 @@
+item,value
+graph_tool,3.9
+seed,20261217
+threads,1
+min_articles,5
+asinh_outcome,"FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']"
+binary_outcome,OK
+binary_groups_per_level,22 4 2 1
+binary_nested_description_length,50283.61
+binary_best_supported_groups,22
+binary_fit_seconds,7.1
+count_outcome,"FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']"

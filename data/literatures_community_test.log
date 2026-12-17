@@ -1,0 +1,46 @@
+fit_community_literatures.py -- single test fit
+================================================
+
+graph-tool 3.9
+threads: 1
+
+--- inputs ---
+    min_articles                             5
+    communities_in_file                      3557
+    communities_at_or_above_floor            497
+    communities_above_floor_without_tie      0
+    communities_fitted                       497
+    caffeine_articles_in_file                29540
+    caffeine_articles_fitted                 25793
+    citations_in_file                        583955
+    citations_self_loop_dropped              268940
+    citations_small_community_dropped        23118
+    citations_fitted                         291897
+    ordered_pairs_fitted                     21811
+    citations_backward                       261592
+    citations_same_era                       30289
+    citations_forward                        16
+    largest_pair_count                       3473
+
+--- treatment: asinh ---
+    FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']
+
+--- treatment: binary ---
+    nested description length: 50283.61   (7.1s)
+    level  groups   flat DL      over best  singletons  sizes min/med/max   multi-era  within-group
+   *   0       22      50916.92     0.00%          0      10/   20/   55         12         10.7%
+       1        4      52824.04     3.75%          0      78/  124/  171          3         25.3%
+       2        2      55085.64     8.19%          0     202/  248/  295          2         62.4%
+       3        1      57374.76    12.68%          0     497/  497/  497          1        100.0%
+
+--- treatment: count ---
+    FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']
+
+wrote:
+    data/literatures_community/alpha1.00_g120_e14_test/input_summary.csv
+    data/literatures_community/alpha1.00_g120_e14_test/community_literatures_binary.csv
+    data/literatures_community/alpha1.00_g120_e14_test/level_summary.csv
+    data/literatures_community/alpha1.00_g120_e14_test/temporal_organization.csv
+    data/literatures_community/alpha1.00_g120_e14_test/run_info.csv
+
+FINISHED WITH FAILURES: asinh_outcome, count_outcome

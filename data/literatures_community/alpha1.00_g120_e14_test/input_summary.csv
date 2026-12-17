@@ -1,0 +1,17 @@
+item,value
+min_articles,5
+communities_in_file,3557
+communities_at_or_above_floor,497
+communities_above_floor_without_tie,0
+communities_fitted,497
+caffeine_articles_in_file,29540
+caffeine_articles_fitted,25793
+citations_in_file,583955
+citations_self_loop_dropped,268940
+citations_small_community_dropped,23118
+citations_fitted,291897
+ordered_pairs_fitted,21811
+citations_backward,261592
+citations_same_era,30289
+citations_forward,16
+largest_pair_count,3473

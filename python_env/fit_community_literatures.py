@@ -194,10 +194,12 @@ def build_treatment(n_vertices, pairs, treatment):
         pairs (list): (i, j, count) for each ordered pair
         treatment (str): "asinh", "binary", or "count"
     Returns:
-        tuple: (gt.Graph, dict of base-state arguments)
+        tuple: (gt.Graph, base-state class, dict of base-state arguments)
     Notes:
         Every treatment has one edge per ordered pair. The treatments differ
-        only in the covariate the edge carries.
+        only in the covariate the edge carries. In graph-tool 3.9 edge
+        covariates belong to WeightedBlockState, under the names rec and
+        rec_types; BlockState does not accept them.
     """
 
     # Validation
@@ -209,27 +211,31 @@ def build_treatment(n_vertices, pairs, treatment):
     g.add_vertex(n_vertices)
     g.add_edge_list([(i, j) for i, j, _ in pairs])
     counts = np.asarray([c for _, _, c in pairs], dtype=float)
+    base_state = gt.BlockState
     base_args = dict(deg_corr=True)
 
     # Covariate
     if treatment == "asinh":
         covariate = g.new_edge_property("double")
         covariate.a = np.arcsinh(counts)
-        base_args.update(recs=[covariate], rec_types=["real-normal"])
+        base_state = gt.WeightedBlockState
+        base_args.update(rec=[covariate], rec_types=["real-normal"])
     elif treatment == "count":
         covariate = g.new_edge_property("int32_t")
         covariate.a = counts.astype(np.int32)
-        base_args.update(recs=[covariate], rec_types=["discrete-geometric"])
+        base_state = gt.WeightedBlockState
+        base_args.update(rec=[covariate], rec_types=["discrete-geometric"])
 
     # Assembling Result
-    return g, base_args
+    return g, base_state, base_args
 
 
 # Describe One Level of the Hierarchy
-def describe_level(g, base_args, labels, pairs, era):
+def describe_level(g, base_state, base_args, labels, pairs, era):
     """
     Args:
         g (gt.Graph): the fitted graph
+        base_state (class): base-state class of the treatment
         base_args (dict): base-state arguments of the treatment
         labels (np.ndarray): group of each community at this level
         pairs (list): (i, j, count) for each ordered pair
@@ -244,7 +250,7 @@ def describe_level(g, base_args, labels, pairs, era):
 
     # Flat description length
     labels = contiguous(labels)
-    state = strict(gt.BlockState, g, b=labels, **base_args)
+    state = strict(base_state, g, b=labels, **base_args)
     n_groups = int(labels.max()) + 1
     sizes = np.bincount(labels, minlength=n_groups)
 
@@ -340,8 +346,8 @@ def fit_treatment(treatment, kept, pairs, seed):
     Returns:
         dict: {"columns", "levels", "organization", "nested_dl", "seconds"}
     Notes:
-        The call is the one fit_literatures.py verified for graph-tool 3.9:
-        base-state arguments through base_state_args, with graph-tool's
+        Base-state class and arguments go through base_state and
+        base_state_args, as graph-tool 3.9 requires, with graph-tool's
         warnings promoted to errors so an unrecognised keyword stops the run.
     """
 
@@ -351,10 +357,10 @@ def fit_treatment(treatment, kept, pairs, seed):
     era = [int(float(row["era"])) for row in kept]
 
     # Fit
-    g, base_args = build_treatment(len(kept), pairs, treatment)
+    g, base_state, base_args = build_treatment(len(kept), pairs, treatment)
     started = time.time()
     state = strict(gt.minimize_nested_blockmodel_dl, g,
-                   base_state_args=base_args)
+                   base_state=base_state, base_state_args=base_args)
     seconds = time.time() - started
     nested_dl = float(state.entropy())
 
@@ -373,7 +379,7 @@ def fit_treatment(treatment, kept, pairs, seed):
     levels = []
     organization = []
     for depth, column in enumerate(columns):
-        row = describe_level(g, base_args, column, pairs, era)
+        row = describe_level(g, base_state, base_args, column, pairs, era)
         row["level"] = depth
         levels.append(row)
         for entry in temporal_organization(column, pairs, era):

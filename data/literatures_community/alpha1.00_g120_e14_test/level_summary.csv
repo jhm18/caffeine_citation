@@ -1,0 +1,5 @@
+treatment,level,n_groups,description_length,pct_over_best,n_singleton_groups,smallest_group,median_group,largest_group,n_multi_era_groups,within_group_share
+binary,0,22,50916.92,0.0,0,10,20.5,55,12,0.1073
+binary,1,4,52824.04,3.75,0,78,124.0,171,3,0.2532
+binary,2,2,55085.64,8.19,0,202,248.5,295,2,0.6235
+binary,3,1,57374.76,12.68,0,497,497.0,497,1,1.0
