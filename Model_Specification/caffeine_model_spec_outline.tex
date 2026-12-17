@@ -291,7 +291,9 @@ substantive similarity from that same structure would build the answer partly in
 definition. The measure would not be empty -- citation similarity does vary, and
 communities differ in density -- but the inference would be circular in exactly the place
 where we need it not to be. We measure topical proximity instead from what the articles
-say: their abstracts, keywords, and publication venues.
+say and where they appear: their titles, journals, and research areas, which the records
+carry in every era, and their abstracts and keywords where the records carry those
+(\S\ref{sec:proximity}).
 
 Two further ideas matter later and are worth defining now. A
 \textbf{stochastic blockmodel} is a way of estimating how strongly groups connect to one
@@ -336,7 +338,7 @@ width of the window is a third, separate decision, settled in \S\ref{sec:rebuild
 \subsection{Path A: birth-era networks}
 
 A work belongs to the era in which it was published. Each era's network therefore
-contains that year's articles and the references entering the literature with them, and
+contains that era's articles and the references entering the literature with them, and
 no work appears in two eras.
 
 \checknote{C1 resolved: the 2024 node list dated cited works by the citing article's year; the rebuild dates them by their own. \S\ref{sec:rebuild}}\emph{This description now holds, but it did not before October 2026.} In
@@ -348,7 +350,7 @@ appeared first in the file rather than the earliest year. The rebuilt constructi
 string for cited works, and records the citing year separately as \code{year\_first\_cited}.
 
 This construction supports questions about the \emph{relationships between} communities
-in successive years:
+in successive eras:
 
 \begin{itemize}[leftmargin=2em]
   \item What knowledge does a later community inherit from an earlier one?
@@ -363,15 +365,15 @@ networks and identify their communities already exist.
 
 \subsection{Path B: active-era networks}
 
-A work belongs to \emph{every} era in which it is active -- published in that year or
-cited by an article from that year. Works therefore recur across eras, and because they
-recur, a community in one year can share members with a community in the next.
+A work belongs to \emph{every} era in which it is active -- published in that era or
+cited by an article from that era. Works therefore recur across eras, and because they
+recur, a community in one era can share members with a community in the next.
 
 That shared membership is what makes it possible to follow a community through time, and
 so this construction supports a different class of question:
 
 \begin{itemize}[leftmargin=2em]
-  \item Does a research community persist from one year to the next?
+  \item Does a research community persist from one era to the next?
   \item Does it grow or contract?
   \item Does it split into several, or merge with others?
   \item Is it absorbed into a neighboring literature?
@@ -388,29 +390,31 @@ of nearly every citation and stops distinguishing anything.
 
 \subsection{Which community partitions the final analysis uses}
 
-The partitions currently on disk were produced at different times by different
-procedures -- eras 1--21 under one naming convention, eras 22--23 under another -- and
-their community counts swing by a factor of 2.4 across three adjacent eras \meas{}. That
-would be a problem for any temporal comparison if those were the partitions we intended
-to analyze.
+The legacy partitions, from before the October 2026 rebuild, were produced at different
+times by different procedures -- eras 1--21 under one naming convention, eras 22--23 under
+another -- and their community counts swing by a factor of 2.4 across three adjacent eras
+\meas{}. That would be a problem for any temporal comparison if those were the partitions
+we intended to analyze.
 
-They are not. The final analysis will generate every era's partition under a common
-procedure: a Julia implementation of CHAMP, which selects the community-detection
-resolution from the data rather than from a value someone typed, and applies the same
-selected resolution independently to each era. Because one procedure produces all of
-them, community counts become comparable across eras, and a change in the number of
-communities becomes a fact about the literature rather than an artifact of method.
+They are not. The analysis generates every era's partition under a common procedure:
+Leiden community detection in Julia, run directed and unweighted, at a resolution
+calibrated separately for each era so that a measured quantity, granularity, follows a
+declared rule across eras (\S\ref{sec:granularity}). Because one procedure produces all of
+them, a change in the number of communities becomes a fact about the literature and the
+declared rule rather than an artifact of method.
 
-The existing partitions remain useful as \emph{development fixtures}: they let the
-orchestrator be built and tested against known outputs before the final partitions
-exist. They are not the partitions the inference will run on.
+The legacy partitions served as \emph{development fixtures} while the orchestrator was
+built. The fixtures of \S\ref{sec:pipeline} now rest on the calibrated partitions, and the
+legacy ones are not the partitions the inference runs on.
 
-\question{Pooled $\gamma^{*}$: not estimable on the old networks; the sweep has not been rerun on the rebuilt ones. \S\ref{sec:rebuild}}\emph{The plan described in the rest of this subsection is on hold.} Two CHAMP sweeps over
+\checknote{RESOLVED: no pooled $\gamma^{*}$ is selected. The sweeps were rerun on the rebuilt networks and neither CHAMP criterion identifies a resolution; resolution is calibrated per era. \S\ref{sec:granularity}}\emph{The plan this subsection originally described, a pooled $\gamma^{*}$ selected by
+CHAMP and applied to every era, was abandoned.} CHAMP sweeps over
 the integration window show that a pooled $\gamma^{*}$ cannot be estimated from the Path~A
 era networks by either of CHAMP's selection criteria, and that the size-invariance argument
-below cannot be tested on them. See \S\ref{sec:scalefinding}.
+cannot be tested on them. See \S\ref{sec:scalefinding}. The paragraph below is kept as the
+record of why a pooled estimate would not have transferred in any case.
 
-One implementation detail of that plan has to be settled, and it is not a matter of taste.
+One implementation detail of that plan had to be settled, and it was not a matter of taste.
 Under Path~A a work belongs to exactly one era, so the era networks have disjoint vertex
 sets and an edge-pooled corpus network is block diagonal. The CHAMP penalty term is computed
 against the whole graph's mass, so era $e$ in a pooled sweep sees an effective resolution of
@@ -452,15 +456,15 @@ differ in how much they cost.
 Article    & An observable document: a caffeine paper, or a work one cites. No
              inference involved.\\[3pt]
 Community  & A set of articles clustered together \emph{within one era}. Under Path A,
-             calling something ``Community 17'' in 2016 makes no claim whatever that
-             there is a Community 17 in 2017. The label is local to the year.\\[3pt]
+             calling something ``Community 17'' in era 16 makes no claim whatever that
+             there is a Community 17 in era 17. The label is local to the era.\\[3pt]
 Literature & A higher-order grouping of communities that occupy a common position in
-             the citation structure. Several communities across different years may all
+             the citation structure. Several communities across different eras may all
              belong to a pharmacokinetic literature without any one of them persisting
              intact. Identified by a nested stochastic blockmodel
              (\S\ref{sec:literatures}), \emph{not} by journal membership.\\[3pt]
-Lineage    & The stronger claim that community $A$ in 2016 \emph{is} the predecessor of
-             community $B$ in 2017. This requires a rule for establishing identity through
+Lineage    & The stronger claim that community $A$ in era 16 \emph{is} the predecessor of
+             community $B$ in era 17. This requires a rule for establishing identity through
              time, which Path A cannot supply.\\
 \bottomrule
 \end{tabular}
@@ -481,7 +485,7 @@ We can study the rise and decline of a \emph{literature} without solving the muc
 problem of establishing \emph{community} identity through time.
 \end{quote}
 
-A literature's lifecycle is measured by how much of the field it occupies in each year --
+A literature's lifecycle is measured by how much of the field it occupies in each era --
 how many articles and how many communities belong to it, and what share of citation
 traffic passes through it. Those quantities can rise and fall without our ever claiming
 that any particular community survived. Community-level survival, which does require the
@@ -579,15 +583,17 @@ without the first.
 
 \begin{itemize}[leftmargin=2em]
   \item \textbf{RQ5.} What are the major literatures in caffeine research, and how do
-        they emerge, grow, contract, and decline across the historical window -- the full
-        23 eras, not only the recent ones?
+        they emerge, grow, contract, and decline across the historical window, not only
+        the recent eras?\question{Open: a literature is a set of communities, and communities exist only for eras 11--17. Whether RQ5 keeps the full historical window, which would need the article-level grouping of December 2026, or is restated for the integration window, is undecided. \S\ref{sec:lit-stability}}
   \item \textbf{RQ6.} Is the pharmacokinetic literature as large and persistent as the
         argument assumes? This tests the premise of the project rather than its
         conclusion -- if that literature turns out to be small or transient, the claim
         that it offers underused knowledge weakens before cognitive science is examined.
   \item \textbf{RQ7.} Does the problems-to-shared-reading conversion differ among
-        literatures? And do the communities the citation data produce line up with the
-        disciplinary boundaries that journals imply, or cut across them?
+        literatures, and does it vary with how strongly a literature is organized over
+        time -- how much its communities draw on that literature's own earlier work
+        (\S\ref{sec:temporal-org})? And do the communities the citation data produce line
+        up with the disciplinary boundaries that journals imply, or cut across them?
 \end{itemize}
 
 \subsection{Tier 3: whether cognitive research is different}
@@ -1039,15 +1045,27 @@ Intensity  & Citation events rather than distinct works; for coupling, the produ
 Fractional weighting has one property the others lack: its totals do not change when the
 community partition is finer or coarser, because each shared work contributes exactly one
 unit however many pairs it spans. Breadth totals grow with the number of communities, and
-community counts vary by a factor of 2.4 across three adjacent eras \meas{}, so breadth
-totals are not comparable across pairs. Where a cross-year comparison is wanted, fractional
+community counts run from 98 in era 11 to 1{,}105 in era 17 under the calibrated partitions
+\meas{}, so breadth totals are not comparable across pairs. Where a cross-year comparison is wanted, fractional
 is the weighting that supports it.
 
 \subsection{Topical proximity, measured outside the citation record}
 \label{sec:proximity}
 
 Topical proximity $S_{ij}$ is how similar two communities' subject matter is, computed from
-the articles' abstracts, keywords, and journals -- never from their references.
+what the articles say and where they appear -- never from their references.
+
+\paragraph{What the records can supply.} The measure has to exist for all six era pairs,
+and the fields differ in how far back they reach. Titles and journals are present for every
+caffeine article in every analytic era, and research areas for at least 99.8\% \meas{}.
+Abstracts are present for 0.3\%, 0.2\% and 31.2\% of the articles of eras 11, 12 and 13,
+and for 93 to 96\% from era 14 on; indexed keywords for 0.2\%, 0.4\% and 33.3\%, and for
+94 to 97\% from era 14 on \meas{}. So the primary measure is built on titles, journals,
+and research areas, which every pair can supply. Abstracts and keywords are an enrichment
+for the pairs from era 14 on, and comparing the title-based measure with the
+abstract-based one on those later pairs measures how much the title-based measure
+attenuates. Cited-only works carry none of these fields, so a community's text is the text
+of its caffeine articles.
 
 That independence is the whole point. Communities are \emph{detected} from the citation
 network, so measuring their similarity from citations too would build the answer partly
@@ -1123,10 +1141,11 @@ they come apart sharply.
         where cognitive scientists publish?
 \end{itemize}
 
-In era 23, 36.6\% of caffeine articles carry cognitive subject matter \meas{}. Meanwhile
+In the final year of the superseded single-year tiling, 36.6\% of caffeine articles
+carried cognitive subject matter \meas{}. Meanwhile
 the four core cognitive-architecture venues -- \emph{Cognitive Science}, \emph{Cognitive
-Systems Research}, \emph{BICA}, and \emph{Topics in Cognitive Science} -- hold nine nodes
-between them in a corpus of 590{,}170 \meas{}.
+Systems Research}, \emph{BICA}, and \emph{Topics in Cognitive Science} -- held nine nodes
+between them in a corpus of 590{,}170 as it was then keyed \meas{}.\checknote{Both figures predate the October 2026 rebuild. The covariate lane now computes both measures per community on the rebuilt corpus; these two have not been re-measured.}
 
 A vigilance experiment published in \emph{Psychopharmacology} is exactly the case that
 makes this worth keeping separate. Its content is cognitive; its provenance is
@@ -1139,8 +1158,10 @@ average.
 
 A caution about the keyword measure: a draft lexicon produced false positives on
 \code{inhibit} (enzyme inhibition), \code{memory} (immunological memory), and \code{affect}
-used as a verb \meas{}. The lexicon needs pruning and validation against a hand-coded
-sample before the measure is trusted, which is one reason the journal-based measure is
+used as a verb \meas{}. The keyword-profile lane now builds the lexicon from each term's
+adjacency to a small set of unambiguous seed terms rather than from a hand-written list
+(\S\ref{sec:status}). Validation against a hand-coded sample is not recorded and is still
+needed before the measure is trusted, which is one reason the journal-based measure is
 worth having alongside it rather than instead of it.
 
 \subsection{Author and venue overlap}
@@ -1259,8 +1280,18 @@ things?}
 
 Model~I asks whether topical proximity produces a common knowledge base, and how strongly.
 
+The case that motivates it is the one \S\ref{sec:purpose} opens with. Ricupero and Ritter's
+(2024) review names a connection that should exist -- between caffeine's measured effects
+on vigilance, attention, and appraisal and the cognitive architectures that could use them
+-- and explains why it has not formed. Recommendations of that kind are common. Authors
+arguing for a cumulative building of knowledge routinely call on research communities to
+draw on one another. Model~I supplies the base rate such a recommendation should be read
+against: among communities whose problems are related, how often do they in fact come to
+share a body of prior work, and what does that depend on?
+
 The outcome is the number of works two communities cite in common -- the coupling weight of
-\S\ref{sec:networks}. One row of data is one pair of communities in one era pair.
+\S\ref{sec:networks}. One row of data is one pair of communities in one era pair: a
+community $i$ in era $t$ and a community $j$ in era $t-1$.
 
 \subsection{Why a negative binomial}
 
@@ -1289,18 +1320,81 @@ where $\kappa_p$ is a single number per era pair carrying the skew of the citati
 distribution. If every work were cited exactly once, $\kappa_p$ would be $1/W$ for $W$
 works, recovering the uniform case.
 
+\subsection{Why literatures enter, and what the blockmodel supplies}
+\label{sec:modelI-lit}
+
+Two things shape what a community reads. One is what is current: work on a nearby problem,
+published now, is visible and gets cited. Topical proximity between communities carries
+that. The other is inheritance. A research area is also organized over time. Its
+communities draw on the earlier work of their own literature, and how far they do differs
+from one area to another. Sociologists, for example, still cite theorists of the late nineteenth and
+early twentieth centuries; many disciplines rarely reach back that far. We expect the
+conversion of proximity into shared reading to depend on how strongly a community's
+literature is organized in this way. The direction is not asserted in advance.
+
+Communities cannot carry this, because a community exists in one era only
+(\S\ref{sec:objects}). The blockmodel of \S\ref{sec:literatures} is in the design for this
+purpose and no other in Model~I: it groups communities across eras into literatures, and
+from each literature's backward citations it yields a measure of how strongly that
+literature is organized over time. This is why two partitions appear in the design. They
+are one construct at two temporal scopes -- communities within an era, literatures as sets
+of communities across eras -- and because a literature is a set of communities, the first
+nests in the second by construction.
+
+\paragraph{What goes into the blockmodel.} \S\ref{sec:lit-inputs} gives the definition
+and the measurements behind it. In summary:
+
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item \textbf{Nodes.} The communities of eras 11 to 17, under the primary specification,
+        that hold at least five caffeine articles.
+  \item \textbf{Edges.} Direct citation between communities, counted over the whole
+        citation record and not only between adjacent eras.
+  \item \textbf{What is dropped.} A community's citations to itself, and any community
+        left with no tie to another.
+  \item \textbf{Weights.} The citation count on an edge enters as a property of that edge
+        after an inverse hyperbolic sine transform, not as that many separate edges.
+\end{itemize}
+
+\noindent These settings were agreed on 17 December 2026 and are provisional until the
+single test fit of \S\ref{sec:status} has run on them.
+
+\paragraph{Temporal organization.} For the literature $\ell$ of a community,
+$T_{\ell}$ is the share of that literature's backward citations -- citations from its
+communities to communities in earlier eras -- that land on the literature's own earlier
+communities, set against the share its size alone would produce
+(\S\ref{sec:temporal-org}). It is a property of a literature and requires no claim that
+any community persists.
+
+\paragraph{What this does and does not make circular.} The literature labels and
+$T_{\ell}$ are built from direct citation between communities. Model~I's outcome is a
+different relation, works cited in common, between a community and one in the preceding
+era. The two are not independent: communities that cite many of the same works tend to
+cite the same earlier communities, and so tend to fall in one literature. Three features
+of the design keep that from deciding the estimate. The literature terms are indexed by
+one community of the pair, $i$, never by the pair. Every pair $i$ belongs to stays in the
+data, zeros included, so no pair is selected on something close to the outcome. And each
+community's own tendency to share references is absorbed by $\theta^{K}_{i}$ and
+$\psi^{K}_{j}$. What would be circular is sorting pairs by whether the two communities
+share a literature and reading the difference in coupling as a finding; that use is not
+part of this model (see the decision at the end of this section).
+
 \subsection{The model}
 
-Writing $K_{ijp}$ for the coupling count between communities $i$ and $j$ in era pair $p$:
+Writing $K_{ijp}$ for the coupling count between communities $i$ and $j$ in era pair $p$,
+and $\ell(i)$ for the literature of community $i$:
 
 \begin{align}
 K_{ijp} &\sim \mathrm{NegBinomial}\!\left(\lambda_{ijp},\, \phi_K\right)\\[2pt]
 \log \lambda_{ijp} &= \underbrace{\alpha^{K}_{p}}_{\text{era baseline}}
   + \underbrace{\log E^{K}_{ijp}}_{\text{opportunity}}
-  + \underbrace{\alpha_{S,p}\, S_{ijp}}_{\text{topical proximity}}
-  + \underbrace{\alpha_{S,\ell}\, S_{ijp}}_{\text{by literature}}
+  + \underbrace{\beta_{T}\, T_{\ell(i)}}_{\substack{\text{temporal organization:}\\ \text{main effect}}}
   + \underbrace{\boldsymbol{z}_{ijp}^{\top}\boldsymbol{\gamma}}_{\text{other measures}}
-  + \underbrace{\theta^{K}_{i} + \psi^{K}_{j}}_{\text{propensities}}
+  + \underbrace{\theta^{K}_{i} + \psi^{K}_{j}}_{\text{propensities}} \nonumber\\
+  &\qquad + \underbrace{\Bigl(
+      \underbrace{\alpha_{S,p}}_{\substack{\text{era-pair}\\ \text{slope}}}
+    + \underbrace{\alpha_{T}\, T_{\ell(i)}}_{\substack{\text{interaction with}\\ \text{temporal organization}}}
+    + \underbrace{\alpha_{S,\ell(i)}}_{\substack{\text{residual, by}\\ \text{literature}}}
+    \Bigr)\, S_{ijp}}_{\text{topical proximity, with a slope that varies}}
 \end{align}
 
 with the proximity slope allowed to drift across the six era pairs,
@@ -1311,6 +1405,20 @@ with the proximity slope allowed to drift across the six era pairs,
 \qquad
 \alpha_{S,\ell} \sim \mathrm{Normal}\!\left(0,\; \sigma_\ell\right).
 \end{equation}
+
+Temporal organization $T_{\ell(i)}$ enters twice, once as a main effect and once in
+interaction with proximity, and the two answer different questions. The interaction,
+$\alpha_T$, is the stated hypothesis: the proximity slope is steeper or shallower where the
+citing community's literature is more strongly organized over time. The main effect,
+$\beta_T$, is the difference in the overall level of coupling between such literatures and
+others, at any proximity. It is included so that a difference in level is not read as a
+difference in slope: without it, any tendency of temporally organized literatures to share
+more reading with the preceding era across the board would be absorbed by $\alpha_T$.
+
+The proximity slope for a pair is therefore the sum in parentheses: the slope of its era
+pair, a shift proportional to the temporal organization of $i$'s literature, and
+$\alpha_{S,\ell}$, the variation across literatures that temporal organization does not
+account for.
 
 \subsection{What each term means, and which question it answers}
 
@@ -1324,9 +1432,18 @@ $\bar{\alpha}_S$ & How steeply shared reading rises with topical proximity, aver
 the six era pairs. \textbf{This answers RQ1.}\\[3pt]
 $\gamma_\alpha$ & Whether that relationship strengthens or weakens over time.
 \textbf{Half of RQ4.}\\[3pt]
-$\sigma_\ell$ & How much the relationship differs among literatures. If close to zero, the
-same rule holds everywhere; if large, some literatures convert proximity into shared
-reading far more readily than others. \textbf{Part of RQ7.}\\[3pt]
+$\alpha_T$ & \emph{Interaction of temporal organization with proximity.} Whether proximity
+converts into shared reading differently where the
+community's literature is more strongly organized over time. \textbf{Part of RQ7, and the
+reason the blockmodel is in this model.}\\[3pt]
+$\beta_T$ & \emph{Main effect of temporal organization.} Whether communities in strongly
+organized literatures share more or less
+reading with the preceding era's communities overall, proximity aside. Not a hypothesis of
+its own; it is what lets $\alpha_T$ be read as a difference in slope.\\[3pt]
+$\sigma_\ell$ & How much the relationship still differs among literatures once temporal
+organization is accounted for. If close to zero, temporal organization explains the
+differences; if large, literatures differ in ways it does not capture.
+\textbf{Part of RQ7.}\\[3pt]
 $\theta^{K}_{i},\psi^{K}_{j}$ & Each community's own tendency to share references, beyond
 what opportunity explains.\\[3pt]
 $\boldsymbol{z}$ & Author overlap, venue overlap, disciplinary distance, and both cognitive
@@ -1339,6 +1456,23 @@ Poisson.\\
 
 A community pair with high topical proximity and coupling far below what this model expects
 is mechanism M2: substantively related, reading different literatures.
+
+\paragraph{Carrying the uncertainty of the literatures.} A blockmodel fit is one run of a
+stochastic search, and runs differ (\S\ref{sec:lit-stability}). The primary fit of
+Model~I uses the classification that recurs across runs and the $T_{\ell}$ computed from
+it. The sensitivity analysis refits Model~I under each run's own labels and reports how far
+$\alpha_T$ and $\sigma_\ell$ move.
+
+\begin{decision}{Whether same-versus-different literature enters at the pair level}
+The motivating question is about citing \emph{across} research communities, which invites
+a direct contrast: pairs whose two communities share a literature against pairs whose
+communities do not. Model~I as written does not make that contrast, because it is the use
+closest to circular (\S\ref{sec:modelI-lit}): same-literature pairs share reading almost by
+construction of the label. If the contrast is wanted, the alternatives are to draw the
+grouping from something that owes nothing to citation, such as research areas or journals,
+or to fit the blockmodel on citations that exclude the era pair being modeled. This is
+undecided as of 17 December 2026.
+\end{decision}
 
 % =====================================================================
 \section{Model II: From Common Knowledge to Citation Integration}
@@ -1504,8 +1638,8 @@ estimated rather than inferred by comparing separate fits:
 \end{equation}
 
 RQ3 asks whether being derivative and being generative are related traits. A community in
-2019 appears as a citing community in the 2018--2019 pair and as a cited community in the
-2019--2020 pair, under the same partition -- so we can ask about both of its tendencies
+era $t$ appears as a citing community in the $(t{-}1,t)$ pair and as a cited community in
+the $(t,t{+}1)$ pair, under the same partition -- so we can ask about both of its tendencies
 without ever claiming it persists as the same community. They are given a joint prior:
 
 \begin{equation}
@@ -1704,7 +1838,7 @@ The criterion is structural equivalence in the blockmodel sense, and the phrase 
 the same way'' is doing precise work. Two communities belong to the same block not because
 they are densely tied to each other, but because they have the same pattern of ties to
 everything else: they draw on the same kinds of earlier work and are drawn on by the same
-kinds of later work. Two pharmacokinetic communities in adjacent years may barely cite each
+kinds of later work. Two pharmacokinetic communities in adjacent eras may barely cite each
 other and still be structurally identical, because the rest of the field treats them
 interchangeably. A grouping rule based on density would separate them; a blockmodel does not.
 This is why we use one.
@@ -1719,13 +1853,18 @@ communities, and from nothing else. A \textbf{nested degree-corrected stochastic
 estimates which groups connect to which, at several levels at once -- communities within
 literatures, literatures within broader divisions. \emph{Degree-corrected} means it accounts
 for large communities having more connections by virtue of size rather than affinity, which
-matters here because community sizes are wildly uneven. The number of groups is chosen by the
-data rather than set by us, using a minimum-description-length criterion that balances how
-well the grouping fits against how complicated it is: a grouping that needs many blocks to
-explain a little more is rejected in favor of a simpler one.
+matters here because community sizes are wildly uneven. Groupings are scored by a
+minimum-description-length criterion that balances how well a grouping fits against how
+complicated it is: a grouping that needs many blocks to explain a little more is rejected in
+favor of a simpler one. The fit returns a hierarchy of groupings rather than one, so which
+level is read as the literatures is a stated rule (\S\ref{sec:lit-stability}) and not
+something the fit hands over. What the network is built from is itself a set of decisions,
+recorded in \S\ref{sec:lit-inputs}.
 
-The output is not a single partition but a distribution over them, so each community carries a
-probability of belonging to each literature. That uncertainty is worth keeping. A community
+A single fit is one run of a stochastic search, and two runs do not return the same
+partition. That variation is kept rather than hidden: the fit is repeated from independent
+starting points, and each community carries the share of runs in which it falls in each
+literature (\S\ref{sec:lit-stability}). A community
 sitting ambiguously between two literatures is a substantively interesting object -- it may be
 exactly where integration is happening -- and a method that assigned it definitively to one
 would conceal that.
@@ -1746,14 +1885,147 @@ something else is doing the organizing -- which is the more interesting result, 
 
 We report agreement with the \textbf{adjusted Rand index}, which measures how much two
 partitions of the same objects agree, corrected for the agreement expected by chance alone.
-Because a community can publish in several journals and because the blockmodel returns soft
-assignments, the headline ARI is computed on hard assignments -- each community to its modal
-block and its modal journal -- and accompanied by a soft analogue computed across posterior
-draws, so that the reported agreement carries the same uncertainty the partition does. Because
+Because a community can publish in several journals and because a community's literature can
+differ between runs, the headline ARI is computed on hard assignments -- each community to its
+most recurrent literature and its modal journal -- and accompanied by the same index computed
+run by run, so that the reported agreement carries the same uncertainty the partition does. Because
 journal identity is not derived from the citation record at any point, the comparison is not
 circular. Two caveats belong in the reporting: ARI is sensitive to the number of groups, so
 the journal partition should be coarsened to a comparable granularity before comparing; and a
 low ARI is a substantive finding here rather than a failure of the method.
+
+\subsection{The blockmodel's inputs}
+\label{sec:lit-inputs}
+
+The blocks can only be as sound as the network they are estimated from, so its construction
+is stated here decision by decision. The settings were agreed on 17 December 2026. The
+measurements are from the primary specification's partitions as they stood then, which
+predate the revision of the Leiden routine (\S\ref{sec:status}); they are to be re-measured
+once the partitions are regenerated, and the settings are provisional until the single test
+fit has run on them.
+
+\paragraph{Nodes: communities holding at least five caffeine articles.} A node is a community
+of eras 11 to 17 under the primary specification. Most communities are too small to have a
+position. Of 3{,}557 communities, 2{,}590 hold exactly one caffeine article; 308, 107, 55 and
+20 hold two, three, four and five; and from six on the count stops falling -- 33, 26, 21 and
+18 communities at sizes six to nine, and between 5 and 15 at each size from ten to
+twenty-seven \meas{}. The distribution therefore has two parts, a steeply falling mass of very small
+communities and a flat tail of substantial ones, and the low point between them is at five. A
+minimum of five keeps 497 communities, holding 87.3\% of the caffeine articles that belong to
+any community and 92.7\% of the citations that run between two different communities
+\meas{}. The floor is counted on caffeine articles, which is also the floor the covariate
+lane profiles communities at, and not on the within-era citers that \S\ref{sec:granularity}
+counts.
+
+\paragraph{Edges: direct citation between communities, over the whole record.} An edge runs
+from community $a$ to community $b$ when articles of $a$ cite works belonging to $b$. Every
+pair of eras contributes, not only adjacent ones, because a literature's position is defined
+by everything it draws on and everything that draws on it. 583{,}955 citations resolve to a
+pair of communities \meas{}.
+
+\paragraph{A community's citations to itself are dropped.} Every community cites itself, and
+those citations are 268{,}940 of the 583{,}955, 46.1\% of the weight \meas{}. Citing itself
+is what a modularity community is by construction, so the self-loop says nothing about how
+the community stands toward the rest of the field. Left in, it gives the model a reason to
+set each substantial community apart: in the fit of November 2026, which kept them, 449 of
+the 552 communities with four or more caffeine articles sat alone in a group of their own
+\meas{}. With self-loops removed, 315{,}015 citations remain across 32{,}548 ordered pairs
+of communities. Of those, 284{,}121 (90.2\%) run backward to a community in an earlier era
+and 30{,}874 run between two communities of the same era \meas{}.
+
+\paragraph{Communities with no tie are left out.} Once self-loops are removed, 467
+communities have no tie to any other community \meas{}. A community with no ties has no
+position, is not fitted, and belongs to no literature. On the current partitions every
+community of five or more caffeine articles has at least one tie, so the size floor already
+removes all 467.
+
+\paragraph{Weights: the transformed count, as a property of the edge.} A pair of communities
+is one edge, and the number of citations between them is carried on that edge after an
+inverse hyperbolic sine transform, modeled as a real-valued edge covariate. The transform
+states a judgement: the difference between one citation and fifty matters, and the
+difference between three thousand and three thousand and one does not. Entering the count
+as that many separate edges, which the November fit did, treats 315{,}015 citations as
+315{,}015 independent observations where there are 32{,}548 pairs, and gives the model
+apparent evidence for very fine distinctions. Two comparisons are run alongside: ties as
+present or absent, and the untransformed count as an edge covariate.
+
+\paragraph{Why the nodes are communities and not articles.} A blockmodel fitted directly to
+the article-level citation graph was tried in December 2026 (\S\ref{sec:status}). Its
+groups were cohesive clusters -- between 57\% and 81\% of citations stayed inside a group,
+depending on the level -- and the era communities nested in them only loosely, with the
+median community placing 79\% of its caffeine articles in one group at the coarsest level
+and 50\% at the finest \meas{}. That is a second clustering of the same articles, not
+literatures as sets of communities. In the community network the relation is different in
+kind. Communities of the same era barely cite one another, so two of them can be grouped
+only by sharing sources and descendants; and across eras, a literature's communities citing
+that literature's earlier communities is the temporal organization the next subsection
+measures.
+
+\subsection{Temporal organization}
+\label{sec:temporal-org}
+
+Temporal organization is how much a literature draws on its own past. It is defined from
+backward citations, the citations a community sends to communities in earlier eras.
+
+For literature $\ell$, let $B_{\ell}$ be the backward citations sent by its communities,
+$B_{\ell\ell}$ those among them that land on $\ell$'s own earlier communities, $R_{\ell}$
+the backward citations $\ell$'s communities receive from any literature, and $B$ the total
+over the network. Then
+
+\begin{equation}
+o_{\ell} = \frac{B_{\ell\ell}}{B_{\ell}},
+\qquad
+e_{\ell} = \frac{R_{\ell}}{B},
+\qquad
+T_{\ell} = \log\frac{o_{\ell}}{e_{\ell}} .
+\end{equation}
+
+$o_{\ell}$ is the share of the literature's backward citations that stay within it, and
+$e_{\ell}$ is the share it would send to itself if backward citations were spread in
+proportion to what each literature receives. $T_{\ell}$ is zero when a literature draws on
+its own past no more than its size predicts and rises as it becomes more self-referential
+over time. The counts are citations, not the transformed weights the blockmodel is fitted
+on. $T_{\ell}$ is defined only for a literature with communities in at least two eras.
+
+Nothing here requires a lineage. $T_{\ell}$ is a property of a set of communities, and it
+can be high while every one of those communities dissolves and reforms from era to era.
+
+\begin{measure}{How temporal organization is normalized}
+The expected share $e_{\ell}$ above ignores that a community can only cite backward into the
+eras before its own, so a literature concentrated in the early eras has less of itself
+available to cite. An era-specific expectation would correct that at the cost of a more
+involved definition. Which form is used is settled after the test fit, when the measure can
+be computed both ways and compared. Reference age -- how far back a community's citations
+reach, computed from publication years alone -- is carried alongside as a check that owes
+nothing to the blockmodel.
+\end{measure}
+
+\subsection{Stability: a literature is a classification that recurs}
+\label{sec:lit-stability}
+
+One run does not identify the literatures. The evidence is from the article-level fits of
+December 2026, the only fits yet repeated: two runs from different seeds agreed closely on
+the number of groups at each level -- 252 against 246, 58 against 54, 13 against 14 -- and
+only moderately on which works belong together, with an adjusted mutual information of 0.74,
+0.67 and 0.57 at those levels and about half of the pairs grouped together in one run
+grouped together in the other \meas{}. Similar counts hid different memberships.
+
+So the blockmodel is fitted from several independent seeds, and a literature is a
+classification that recurs across them. For each pair of communities the share of runs
+placing them together is recorded; the reported literatures are the groups that this
+co-assignment supports, and each community carries its share of runs in each. The number of
+runs and the level of recurrence required are set after the first multi-run fit on the
+regenerated communities and stated before Model~I is fitted.
+
+\paragraph{Which level is read as the literatures.} The hierarchy always contains some
+level with a count in the tens, so a count at a level shows nothing. Each level's grouping
+is therefore held fixed and scored as a flat degree-corrected blockmodel, and the level with
+the shortest description is the one the citation record best supports. Our expectation,
+stated in advance, is between ten and thirty literatures for a multidisciplinary domain of
+this size, and not hundreds. The expectation is a check on the result and is not imposed on
+it: if the best-supported level lies well outside that range, that is reported, and the
+choice of level is then argued on substantive grounds with the neighbouring levels as
+sensitivity.
 
 \subsection{How this differs from the community detection in \S\ref{sec:paths}}
 
@@ -1762,25 +2034,30 @@ not be confused.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lp{0.33\linewidth}p{0.36\linewidth}@{}}
 \toprule
- & \textbf{CHAMP (\S\ref{sec:paths})} & \textbf{Nested SBM (here)}\\
+ & \textbf{Leiden, calibrated (\S\ref{sec:granularity})} & \textbf{Nested SBM (here)}\\
 \doublerule
 Objects partitioned & Articles, within one era & Communities, across eras\\
 Produces            & Communities            & Literatures\\
 Criterion           & Modularity at a resolution & Description length\\
-Chooses its scale by & Sweeping $\gamma$ for a stable range & Model selection, automatic\\
-Run                 & Once per era, in Julia & Once over the whole community network\\
+Chooses its scale by & Calibrating $\gamma$ per era to a granularity target &
+  Scoring the levels of a hierarchy (\S\ref{sec:lit-stability})\\
+Run                 & Once per era, in Julia &
+  From several seeds over the whole community network, in Python\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-CHAMP settles a question modularity maximization cannot settle on its own -- which resolution
-parameter to use -- by identifying the range of $\gamma$ over which the partition is stable,
-and we apply a pooled $\gamma^{*}$ across eras so that community granularity is comparable
-from year to year. It operates on articles. The nested blockmodel then takes those communities
-as its nodes. Nothing about CHAMP determines the literatures, and nothing about the
-blockmodel revisits the communities.
+Modularity maximization cannot settle on its own which resolution parameter to use, and
+neither can CHAMP's selection criteria on these networks (\S\ref{sec:scalefinding}). The
+community stage therefore calibrates the resolution of each era so that granularity follows
+a declared rule across eras (\S\ref{sec:granularity}); CHAMP's sweeps supply the calibration
+curves and nothing else. It operates on articles. The nested blockmodel then takes those
+communities as its nodes. Nothing about the calibration determines the literatures, and
+nothing about the blockmodel revisits the communities. The two are also not rivals: they
+are one construct at two temporal scopes, and a literature is a set of communities
+(\S\ref{sec:modelI-lit}).
 
 \subsection{Why not a threshold}
 
@@ -1798,14 +2075,22 @@ whole picture.
 Once communities are assigned to literatures, a literature's trajectory is measured by how
 much of the field it occupies in each era: how many articles belong to it, how many
 communities, and what share of citation traffic passes through it. Rise, growth, contraction,
-and disappearance are movements in those quantities, and because block membership is
-probabilistic, each is reported with uncertainty rather than as a count.
+and disappearance are movements in those quantities, and because block membership varies
+across runs, each is reported with that variation rather than as a single count.
 
 This is where the distinction of \S\ref{sec:objects} pays off. None of these measurements
 requires knowing that a particular community persisted from one era to the next. A
 pharmacokinetic literature can be growing while its constituent communities dissolve and
-reform each year, and we can observe the growth without adjudicating the identity claim --
-which is the claim Path~A cannot support.
+reform each era, and we can observe the growth without adjudicating the identity claim --
+which is the claim Path~A cannot support. Temporal organization (\S\ref{sec:temporal-org})
+is measured on the same terms.
+
+One limit follows from the construction. A literature is a set of communities, and
+communities exist only for eras 11 to 17, so the lifecycles this section can trace cover
+the integration window and not the full historical window RQ5 names. The article-level
+grouping of December 2026 covers the whole corpus and could describe the longer history,
+but it is a different object (\S\ref{sec:lit-inputs}). Which of the two RQ5 rests on is
+undecided.
 
 % =====================================================================
 \section{Path B: Community Lineages and Persistence}
@@ -1815,14 +2100,14 @@ them.}
 
 Section~\ref{sec:paths} set out what active-era networks would allow: following a community
 through time, and asking what predicts its survival. The natural model is a
-\textbf{discrete-time hazard model} -- for each community in each year, the probability that
+\textbf{discrete-time hazard model} -- for each community in each era, the probability that
 it ends that era, given that it has survived so far. Because eras are discrete windows
 rather than continuous time, discrete time is the natural form. A \emph{competing risks} version separates two different
 endings, dying and being absorbed into another community, which the lifecycle vocabulary
 requires and a single-outcome model cannot distinguish.
 
-What that model needs is an identity rule: something that says this year's community is last
-year's. Path A cannot supply one. A rule based on citation ties would be built on the same
+What that model needs is an identity rule: something that says this era's community is the
+last era's. Path A cannot supply one. A rule based on citation ties would be built on the same
 single-work ties that make thresholding unreliable \meas{}, and an unresolved identity
 algorithm should not hold up the rest of the project.
 
@@ -1948,11 +2233,15 @@ is stored as its three components rather than as a single product, so that the d
 correction $\kappa_p$ can be recomputed or varied without rebuilding the frame, and so that
 the exposure test in \S\ref{sec:pipeline} has something to check against.
 
-\code{literature\_i} and \code{literature\_j} come from the blockmodel of
-\S\ref{sec:literatures}, which means this table cannot be built until that has been fit --
-the only ordering dependency between the two models. Because block membership is
-probabilistic, the column holds the modal assignment for the primary fit, and the sensitivity
-analysis refits across posterior draws of the partition.
+\code{literature\_i}, \code{literature\_j} and \code{temporal\_org\_i} come from the
+blockmodel of \S\ref{sec:literatures}, which means the table cannot be completed until that
+has been fit -- the only ordering dependency between the two models. The model's literature
+terms are indexed by community $i$ alone (\S\ref{sec:modelI-lit}); \code{literature\_j} is
+carried for the stratified checks of \S\ref{sec:validation} and for the undecided pair-level
+contrast, and enters no term of the model as written. Because block membership varies across
+runs, the columns hold the most recurrent assignment for the primary fit, and the sensitivity
+analysis refits under each run's labels (\S\ref{sec:lit-stability}). \code{topical\_prox} is
+the other column the frame still waits on (\S\ref{sec:status}).
 
 \begin{center}
 \small
@@ -1965,8 +2254,9 @@ analysis refits across posterior draws of the partition.
 \code{R\_i}, \code{R\_j}, \code{kappa\_p} & exposure & Components of $E^{K}$\\
 \code{topical\_prox}, \code{disc\_distance}, \code{author\_overlap}, \code{venue\_overlap},
   \code{cog\_*} & covariate & As above\\
-\code{literature\_i}, \code{literature\_j} & grouping & Block membership, for
-  $\alpha_{S,\ell}$\\
+\code{literature\_i} & grouping & Literature of $i$, for $\alpha_{S,\ell(i)}$\\
+\code{temporal\_org\_i} & covariate & $T_{\ell(i)}$, for $\alpha_T$ and $\beta_T$\\
+\code{literature\_j} & index & Literature of $j$; enters no term as written\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1990,8 +2280,8 @@ era rather than once per work, because a work's audience changes.
 \toprule
 \textbf{Column} & \textbf{Role} & \textbf{Quantity}\\
 \doublerule
-\code{work\_id}, \code{era} & index & Work and year at risk\\
-\code{event}, \code{censored} & outcome & Ceased to be cited; still cited at 2020\\
+\code{work\_id}, \code{era} & index & Work and era at risk\\
+\code{event}, \code{censored} & outcome & Ceased to be cited; still cited in the final era\\
 \code{cog\_share\_citers}, \code{journal}, \code{era\_first\_cited}, \code{n\_communities}
  & covariate & Orientation of citers, venue, vintage, breadth of uptake\\
 \bottomrule
@@ -2023,6 +2313,15 @@ The stages run in this order, and the order is not arbitrary -- each depends on 
   \item Assemble: join labels, write the networks, partitions, arc tables, and model frames.
 \end{enumerate}
 
+\emph{As built.} The list above is the order the original orchestrator was designed around,
+and Path~A has since been rebuilt in lanes. The era construction and the Julia detection and
+calibration are once-only jobs that run first. \code{PathA\_Pipeline.R} then runs four
+stages in order: the granularity measures, the tie layer, coupling, and the test suite. Five
+further lanes are run on their own and are not yet stages of the pipeline: node metadata, the
+keyword profile, the community covariates, the literatures, and the Model~I frame. Steps 5
+and 6 of the list, Pajek degrees and community labels, belong to the earlier orchestrator and
+have not been rebuilt on the calibrated partitions (\S\ref{sec:status}).
+
 Steps 4 and 6 are in that order for a substantive reason. Labels are currently generated
 for every community in both eras, but only communities that participate in a tie ever reach
 the graph -- which means 67.6\% and 87.9\% of the labeling work is discarded on the two era
@@ -2034,8 +2333,12 @@ pairs examined \meas{}. Computing the ties first removes most of the dominant co
   \item Exposure: citations emitted per community, distinct references cited per community,
         and the pair-level concentration constant $\kappa_p$.
   \item The risk set, with unrealized pairs represented explicitly rather than omitted.
-  \item Topical proximity between communities, from abstracts, keywords, and journals.
-  \item \textbf{Journal extraction.} The article-information step currently pulls titles,
+  \item Topical proximity between communities, from titles, journals, and research areas
+        in every era, with abstracts and keywords where the records carry them
+        (\S\ref{sec:proximity}).
+  \item The literature of each community and the temporal organization of each literature
+        (\S\ref{sec:literatures}).
+  \item \textbf{Journal extraction.}\checknote{DONE, November 2026: the node-metadata lane joins the Web of Science source field to every node; every caffeine article in eras 11--17 carries a journal. \S\ref{sec:status}} The article-information step currently pulls titles,
         abstracts, and keywords from the Web of Science records but not the source field.
         Journal is needed three times over -- to establish disciplinary breadth, to measure
         provenance separately from subject matter, and to supply the external partition for
@@ -2052,7 +2355,7 @@ pairs examined \meas{}. Computing the ties first removes most of the dominant co
 \subsection{Defects to repair}
 
 \begin{itemize}[leftmargin=2em, itemsep=1pt]
-  \item \textbf{Arbitrary attribution.} When a work is cited by several communities, the
+  \item \textbf{Arbitrary attribution.}\checknote{REPAIRED in the rebuilt tie layer and covered by the shuffle test; the duplicated-edge defect likewise. The prompt defect stands: the labeling lane has not been rebuilt. \S\ref{sec:status}} When a work is cited by several communities, the
         current code credits it to whichever one happens to sort first in the edge list. This
         deletes 15.9\% of ties on one era pair and 56.2\% on the next \meas{}. Because the
         damage differs by pair, the pairs are not comparable, which is fatal for an analysis
@@ -2120,26 +2423,34 @@ the same commit that causes it. The suite also pins the corpus itself at 589{,}7
 1{,}238{,}288 edges, and each era's vertex and community counts, so a silent change upstream
 fails before any descent figure moves.
 
-These fixtures are development fixtures, and they are expected to change once. Eras 1--21
-carry partition files named \code{era<N>\_Community.clu} and eras 22--23 carry
-\code{era<N>\_testCommunity.clu}. That naming split is not, however, where the granularity
-actually breaks. Community counts run 474, 455, then \emph{1{,}126} across eras 17, 18 and
-19 \meas{}, and era 19 has fewer vertices than era 18. Size cannot produce that. The cause is
+These fixtures rest on the calibrated partitions of \S\ref{sec:granularity}, and they are
+expected to change once more: the Leiden routine was revised on 15 December 2026
+(\S\ref{sec:status}), and regenerating the partitions will move every count in the table.
+
+The history behind them is kept because it is what led to calibration. Under the superseded
+single-year construction, eras 1--21 carried partition files named
+\code{era<N>\_Community.clu} and eras 22--23 carried
+\code{era<N>\_testCommunity.clu}. That naming split was not, however, where the granularity
+actually broke. Community counts ran 474, 455, then \emph{1{,}126} across that construction's
+eras 17, 18 and 19 \meas{}, and era 19 had fewer vertices than era 18. Size cannot produce that. The cause is
 connectivity rather than resolution: era 18's network has a giant component holding 74\% of
 its vertices and era 19's largest holds 5.4\% \meas{}, and community counts track component
 counts because modularity cannot merge across components. Checked directly, only 5 of era
 19's 1{,}112 components are subdivided at all, so 1{,}107 of its 1{,}126 ``communities'' are
-connected components \meas{}. That question is not left open: \S\ref{sec:paths} settles
-it by regenerating every era's partition with CHAMP at a pooled $\gamma^{*}$, which makes
-community granularity comparable across eras by construction. The current partitions are what
-the Path~A orchestrator is developed and tested against; the fixture numbers above are
-rebuilt from the CHAMP partitions before any substantive result is reported, and no temporal
-claim in this document should be made from the current ones.
+connected components \meas{}. The plan at the time was to regenerate every era's partition
+with CHAMP at a pooled $\gamma^{*}$. The sweeps could not supply one
+(\S\ref{sec:scalefinding}), and \S\ref{sec:granularity} settles the question differently, by
+calibrating each era's resolution so that granularity follows a declared rule. No temporal
+claim in this document should be made from the legacy partitions.
 
 \subsection{Implementation Status}
+\label{sec:status}
 
-Recorded as of 22 September 2026, so that a reader can distinguish code that exists from
-intended work. Throughout the document, \meas{} marks a value measured from this corpus
+Recorded as of 17 December 2026, so that a reader can distinguish code that exists from
+intended work. The previous record was dated 22 September 2026 and had been amended in
+places through late October; this one was checked against the repository at its commit of
+5 November 2026 and against the fits run between 15 and 17 December. Counts of passing
+checks are as last recorded by the runs named, and were not re-run for this record. Throughout the document, \meas{} marks a value measured from this corpus
 during implementation, rather than one inherited from a source or asserted by argument. The
 findings in the following subsection rest almost entirely on such measurements.
 
@@ -2147,14 +2458,16 @@ findings in the following subsection rest almost entirely on such measurements.
 \code{scripts/Path\_A/}: Pajek readers that return values rather than writing to the global
 environment, era-file resolution against specification-tagged partitions, era maps, the tie
 layer, and the granularity measures. \code{PathA\_Pipeline.R} is the single entry point.
-It loads the five files in a declared order with a sentinel check per file, runs a preflight
+It loads six files in a declared order with a sentinel check per file, runs a preflight
 over every input before anything expensive starts, and writes a run log recording the size
-and modification time of all seventeen inputs, so a set of descent ties can be traced to the
-construction and the partitions that produced it. A full run takes 166 seconds: granularity
+and modification time of its inputs, so a set of descent ties can be traced to the
+construction and the partitions that produced it. It declares four stages: granularity, the
+tie layer, coupling, and the test suite. The two run logs on disk are from 27 October 2026,
+before coupling became a stage; the full run recorded then took 166 seconds: granularity
 in 6.5, the tie layer in 127, the test suite in 33 \meas{}.
 
-The suite passes 99 checks, and the pipeline's own internal checks add 28 more --- 20 in the
-granularity stage, 8 in the tie layer. The known-answer fixtures cover all six analytic pairs
+At that run the suite passed 99 checks, and the pipeline's own internal checks added 28 more
+--- 20 in the granularity stage, 8 in the tie layer. The known-answer fixtures cover all six analytic pairs
 and reproduce 140, 273, 964, 1{,}874, 2{,}595 and 5{,}411 descent ties over 745, 1{,}329,
 4{,}475, 8{,}332, 9{,}839 and 13{,}855 bridging works \meas{}. Participation rises across the
 window: 70 of 146 citing and 28 of 98 cited communities for the $(11,12)$ pair, against 806 of
@@ -2176,8 +2489,14 @@ information.
 
 The community-detection stage is written in Julia under
 \code{community\_detection\_tools/}: Pajek format I/O, the Leiden stack, and CHAMP, behind
-one wrapper module. The Pajek suite passes 182 checks, including every era of the integration
-window; the Leiden suite passes 33 and the CHAMP suite 67.
+one wrapper module. As last recorded, the Pajek suite passes 182 checks, including every era
+of the integration window; the Leiden suite passes 33 and the CHAMP suite 67.
+
+\emph{Revised and untested.} On 15 December 2026 the refinement phase of the Leiden
+algorithm was added to \code{leiden\_tools.jl}, with a new group of tests in
+\code{Test\_leiden\_tools.jl} (\S\ref{sec:granularity}). Neither file has yet been run in
+Julia. Every partition on disk, and so every count in this document that rests on a
+partition, comes from the routine as it stood before that change.
 
 The sweep stage is written and has been run over the whole integration window, but what it
 is for has changed. It was built to select a resolution by the CHAMP criteria; those criteria
@@ -2245,17 +2564,98 @@ $\gamma^{*}$, grid point 2. Era 11's calibrated partition and its elbow partitio
 same 54 detected communities, so for that era the two procedures have converged by
 exhaustion rather than by agreement.
 
-\paragraph{Written, not yet run.} Coupling and the exposure constants
-(\S\ref{sec:modelI}), built on sparse incidence matrices so that all three weightings follow
-from one multiplication. The hand-built fixtures pass; the corpus implementation remains
-untested. This is the gating item for Model~I, whose outcome is the coupling count and not
-the descent relation the tie layer produces.
+\paragraph{Built since October.} Five lanes were written in early November 2026. The first
+four have been run and store their own checks; the fifth has not produced output.
 
-\paragraph{Not started.} Topical proximity, journal extraction, the cognitive measures, and
-the labeling lane. Nine of Model~II's thirteen non-index columns come from these lanes, so
-the design matrix of \S\ref{sec:design} cannot be assembled until they land; the four the
-tie layer already supplies --- outcome, exposure, \code{pair\_index} and \code{work\_vintage}
---- are the frame the rest join onto.
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+  \item \textbf{Coupling and exposure} (\code{PathA\_Coupling.R}). Model~I's outcome and the
+        components of its exposure, for five specifications and six era pairs. Its eight
+        checks pass; the share of community pairs with nonzero coupling runs from 2.5\% to
+        8.2\% \meas{}. Only the nonzero cells and the two exposure tables are written; the
+        1.87 million-row grid of the six pairs is rebuilt on demand.
+  \item \textbf{Node metadata} (\code{PathA\_NodeMetadata.R}). Journal, title, abstract,
+        keywords, research areas and author identifier joined to all 589{,}784 nodes. This
+        completes the journal extraction of \S\ref{sec:pipeline}: every caffeine article in
+        eras 11 to 17 carries a journal and a title \meas{}. Coverage of abstracts and
+        keywords is what limits the text measures (\S\ref{sec:proximity}).
+  \item \textbf{Keyword profile and cognitive lexicon} (\code{PathA\_KeywordProfile.R}).
+        The lexicon is built from each term's adjacency to a set of seed terms. Indexed
+        keywords reach 0.2\% and 0.4\% of caffeine articles in eras 11 and 12 and a third
+        in era 13, so the keyword measures are informative from era 14 on \meas{}.
+  \item \textbf{Community covariates} (\code{PathA\_Covariates.R}). One row per community:
+        size, authors, venues, research areas, and both cognitive measures. 3{,}557
+        communities under the primary specification, of which 497 reach the five-article
+        floor at which a profile is computed \meas{}.
+  \item \textbf{The Model~I frame} (\code{PathA\_ModelI.R}). Written to join the coupling
+        grid, the exposure, and the community and pair covariates into one design matrix.
+        No output from it is in the repository, and by its own account it cannot yet
+        produce a fittable matrix: it lists \code{topical\_prox}, \code{literature\_i} and
+        \code{literature\_j} as pending, to which \code{temporal\_org\_i} is now added.
+\end{itemize}
+
+\noindent These lanes are run on their own. None is yet a stage of the pipeline except
+coupling, and no run log records them.
+
+\paragraph{Literatures: fitted three ways, none adopted.} The network builder
+(\code{PathA\_Literatures.R}) and the fitting scripts (\code{fit\_literatures.py},
+\code{level\_entropy.py}) exist, and the fits below are what has been learned from them.
+\code{literatures\_workflow.tex} documents the first of them and is superseded where it
+differs from \S\ref{sec:literatures}.
+
+\emph{The community network as first built, November 2026.} All 3{,}557 communities,
+self-loops kept, citation counts entered as separate edges. One fit is on disk. It returned
+1{,}268 groups at its base level, 690 of them a single community, left 1{,}771 communities
+without a stable assignment, and its best-supported level held 405 groups \meas{}. The
+diagnosis in December was that the inputs produced this. Self-loops carried 46.1\% of the
+citation weight; 2{,}590 communities held one caffeine article; 449 of the 552 communities
+with four or more sat alone in a group; and 1{,}763 of the 1{,}771 unstable communities had
+fewer than four \meas{}.
+
+\emph{The article-level graph, 15--17 December 2026.} The whole corpus less the 415{,}410
+works that are cited once and cite nothing, which can only follow their citer: 174{,}058
+works and 822{,}878 citations \meas{}. Two fits from different seeds
+(\code{fit\_article\_literatures.py}), each about two hours on one thread. Their
+hierarchies ran 1{,}243, 252, 58, 13, 3 and 1{,}250, 246, 54, 14, 5, 2 groups, with the
+best-supported level at 252 and 246 \meas{}. The groups read as recognizable research areas
+and do not track era, but they are cohesive clusters, they reproduce only moderately between
+seeds, and the era communities do not nest in them (\S\ref{sec:lit-inputs},
+\S\ref{sec:lit-stability}). The result is kept as a description of the field's topics over
+the whole period. It is not the set of literatures Model~I uses.
+
+\emph{The community network with revised inputs.} Decided on 17 December 2026 and specified
+in \S\ref{sec:lit-inputs}. Not yet fitted.
+
+\paragraph{Not started.} Topical proximity, which both of Model~I's headline coefficients
+multiply and which Model~II carries as a covariate. The temporal-organization measure. The
+estimation code for Model~I and for Model~II, and the assembly of Model~II's design matrix
+onto the frame the tie layer supplies. The labeling lane, which has not been rebuilt on the
+calibrated partitions.
+
+\paragraph{Decisions recorded 15--17 December 2026.}
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item The primary anchor is 120 (\S\ref{sec:granularity}).
+  \item The Leiden routine gains its refinement phase, and the partitions are regenerated.
+  \item Literatures are groups of communities, fitted on the community network with the
+        inputs of \S\ref{sec:lit-inputs}; a community with no ties belongs to no literature.
+  \item The blockmodel is in Model~I to carry temporal organization, defined from backward
+        citations, and the proximity effect varies with it (\S\ref{sec:modelI-lit}).
+  \item A literature is a classification that recurs across several runs
+        (\S\ref{sec:lit-stability}).
+\end{itemize}
+
+\paragraph{The order of work from here.}
+\begin{enumerate}[leftmargin=2em, itemsep=1pt]
+  \item Fit the blockmodel once on the current communities with the revised inputs, to find
+        major problems in the estimation strategy before anything is regenerated.
+  \item Run the three Julia test suites on the revised Leiden routine.
+  \item Regenerate the communities: the stability probe, the sweeps, the calibration, and
+        then the R pipeline and its fixtures. Redraw the community size distribution and
+        confirm the five-article floor.
+  \item Fit the blockmodel from several seeds on the regenerated communities and identify
+        the classifications that recur.
+  \item Build topical proximity and the temporal-organization measure, complete the Model~I
+        frame, and write the estimation code.
+\end{enumerate}
 
 % =====================================================================
 
@@ -2745,7 +3145,10 @@ happened to make inside the window. And it is an effective count rather than $W/
 the median community holds exactly one citing article in every partition measured --- at
 every scaling rule and every anchor \meas{} --- so $K$ overstates the usable units by an
 order of magnitude. The usable count is the number of communities above a size floor; four is
-the working floor, since group behaviour shifts between a triad and a group of four.
+the working floor, since group behaviour shifts between a triad and a group of four. The
+blockmodel sets its own floor, five caffeine articles, from the size distribution
+(\S\ref{sec:lit-inputs}). The two floors are counted on different populations, citers here
+and caffeine articles there, and serve different purposes.\question{Open: whether the rule-of-four floor used in this section and the five-article floor of the blockmodel and the covariate lane should be one rule.}
 
 \paragraph{The scaling rule.} Writing $k_{\mathrm{eff}} \propto W^{\alpha}$, the pipeline
 takes $\alpha$ and an anchor as declared inputs and derives one resolution per era:
@@ -2855,14 +3258,15 @@ overstates the case.
 
 \emph{Across replicate specification runs.} Adjusted mutual information between partitions of
 the same era at the same specification does not fall below 0.870 \meas{} --- 0.8696 at the
-minimum over seven eras. This compares runs that each already average five Leiden restarts at
-a fixed seed.
+minimum over seven eras. This compares runs that each already keep the best of five Leiden
+restarts at a fixed seed.
 
 \emph{Across independent seeds.} The probe runs ten seeds at each of
 $\gamma \in \{0.5, 1, 2, 3, 4\}$ on eras 11, 13 and 17. Mean AMI between seed pairs is 0.79
 to 0.85 and the minimum is 0.734, at $\gamma = 3.0$ in era 11 \meas{}. Single-seed agreement
 is therefore materially weaker than the replicate figure suggests, which is an argument for
-keeping the five-restart consensus rather than a reason to doubt the partitions --- but the
+keeping the five restarts, of which the routine retains the one with the highest modularity,
+rather than a reason to doubt the partitions --- but the
 0.734 is the number a sceptical reader should be given.
 
 \emph{Run-to-run variation in the measured quantity.} Citer-weighted $k_{\mathrm{eff}}$ moves
@@ -2870,7 +3274,16 @@ by up to 15.3\% between replicates, in era 11; the probe's coefficient of variat
 seeds reaches 11.6\%, also in era 11 and at the sparsest resolution \meas{}. Either figure
 puts the tolerance floor near 15\%.
 
-\paragraph{Open items.} Era 18 spans 2020--2021 and holds 2{,}100 citing articles against era
+\paragraph{Open items.} The Leiden routine these partitions came from moved nodes, split
+disconnected communities, and contracted on the result; it lacked the refinement phase of
+Traag, Waltman and van Eck (2019), which makes it Louvain with a connectivity guarantee. The
+refinement phase was added on 15 December 2026 and has not yet been run in Julia
+(\S\ref{sec:status}). Every figure in this subsection, the stability figures included, is
+from the earlier routine and is to be re-measured on the regenerated partitions. The design
+is unaffected: the targets depend on the citing-article counts, the scaling rule and the
+anchor, not on which optimizer finds the partition.
+
+Era 18 spans 2020--2021 and holds 2{,}100 citing articles against era
 17's 10{,}669, so era 17's bridging population is truncated --- 13.8\% of its cited works,
 against 33 to 48\% in eras 11 to 16 \meas{}. The descent pair $(17,18)$ is outside the
 analytic set, so this is a boundary footnote rather than an input.
@@ -2884,6 +3297,7 @@ which is why the R-side provenance parser leaves those columns empty and keys on
 directory and specification tag instead. That is a cosmetic gap in the naming convention, not
 a provenance gap.
 
+\checknote{DECIDED 15 December 2026: 120 is the primary anchor. granularity\_design.md, eighth draft, names 90 as primary and is to be corrected.}
 \begin{decision}{The anchor, and whether it needs its own sensitivity}
 	$\alpha$ fixes how granularity changes across eras; the anchor fixes its level. At
 	$\alpha = 1$ the anchor determines effective community size in every era, so it is not a
@@ -2961,7 +3375,8 @@ running are those where a scientific claim rides on the choice:
         phenomenon and not merely a robustness check;
   \item with and without the coupling term, and with coupling entered linearly against
         entered as a spline, testing whether the relationship in RQ9 is monotone;
-  \item literature-level varying intercepts against none, testing whether the blocks of
+  \item Model~I with and without its literature terms -- the temporal-organization terms
+        and the residual varying slope -- testing whether the blocks of
         \S\ref{sec:literatures} explain anything the covariates do not.
 \end{itemize}
 
