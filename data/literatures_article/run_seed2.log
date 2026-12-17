@@ -1,0 +1,46 @@
+nohup: ignoring input
+fit_article_literatures.py -- nested DC-SBM, heuristic only
+===========================================================
+
+graph-tool 3.9
+threads: 1
+works fitted:   174058 (34658 of them citing articles)
+citations:      822878
+left out, no edge in this graph: 0
+read in 3.9s
+
+--- minimizing description length ---
+    groups per level: [1250, 246, 54, 14, 5, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    nested description length: 5502463.67
+    6412.3s
+
+--- scoring each level as a flat blockmodel ---
+    level  0    1250 group(s)   DL =     6562759.26   singletons     0   multi-era  1246
+    level  1     246 group(s)   DL =     5906674.34   singletons     0   multi-era   246
+    level  2      54 group(s)   DL =     6211962.64   singletons     0   multi-era    54
+    level  3      14 group(s)   DL =     6614563.53   singletons     0   multi-era    14
+    level  4       5 group(s)   DL =     6970024.54   singletons     0   multi-era     5
+    level  5       2 group(s)   DL =     7278779.26   singletons     0   multi-era     2
+    level  6       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level  7       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level  8       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level  9       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 10       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 11       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 12       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 13       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 14       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 15       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 16       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 17       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+    level 18       1 group(s)   DL =     7563025.25   singletons     0   multi-era     1
+
+best-supported level: 1, with 246 group(s)
+level with 10 to 30 groups: level 3, 14 group(s), 11.98% over the best
+
+wrote:
+   data/literatures_article/run_seed2/article_literatures.csv
+   data/literatures_article/run_seed2/level_summary.csv
+   data/literatures_article/run_seed2/run_info.csv
+
+OK

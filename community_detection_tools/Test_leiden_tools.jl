@@ -6,13 +6,15 @@
 #	reached through community_detection_tools rather than by including
 #	leiden_tools.jl directly.
 #
-#	Three groups. The modularity tests use graphs whose Q is computable by hand,
+#	Four groups. The modularity tests use graphs whose Q is computable by hand,
 #	so a regression shows up as a wrong number rather than as a vague drift. The
 #	Leiden tests assert structural guarantees the algorithm is supposed to make --
 #	connectivity, determinism under a fixed seed, node-universe handling -- rather
 #	than pinning a particular partition, since multi-start optimization is free to
-#	find any partition of equal quality. The corpus tests run against a real era
-#	network and are skipped when pajek_files is absent.
+#	find any partition of equal quality. The refinement tests call
+#	_refine_partition directly and assert what the phase guarantees: its
+#	sub-communities nest in the communities and are connected. The corpus tests
+#	run against a real era network and are skipped when pajek_files is absent.
 #
 #	Run inside the container:
 #	julia Test_leiden_tools.jl
@@ -29,6 +31,7 @@
 
 #	Packages
 	using Test
+	using Random
 	using DataFrames
 	using SparseArrays
 	using community_detection_tools
@@ -365,6 +368,76 @@
 
 			#	The detected partition beats the trivial one
 				@test pl.modularity > 0.0
+		end
+
+	#   REFINEMENT PHASE
+		@testset "refinement" begin
+
+			#	A chain of four cliques, held as two communities of two cliques each
+				edges_r, nodes_r, truth_r = planted_blocks(6, 4)
+				n_r    = length(nodes_r)
+				src_r  = parse.(Int, edges_r.src)
+				dst_r  = parse.(Int, edges_r.dst)
+				adj_r  = sparse(src_r, dst_r, ones(length(src_r)), n_r, n_r)
+				map_r  = neighbour_map(edges_r, n_r)
+				coarse = [b <= 2 ? 1 : 2 for b in truth_r]
+				refined = community_detection_tools._refine_partition(
+					adj_r, coarse, 1.0; directed = false, rng = Xoshiro(3))
+
+			#	One label per node, numbered 1..R without gaps
+				@test length(refined) == n_r
+				@test sort(unique(refined)) == collect(1:maximum(refined))
+
+			#	Nodes were merged: the refinement did something
+				@test maximum(refined) < n_r
+
+			#	No sub-community crosses a community boundary
+				for r in unique(refined)
+					@test length(unique(coarse[findall(==(r), refined)])) == 1
+				end
+
+			#	Every sub-community induces a connected subgraph
+				@test communities_are_connected(map_r, refined)
+
+			#	A fixed seed is reproducible
+				again_r = community_detection_tools._refine_partition(
+					adj_r, coarse, 1.0; directed = false, rng = Xoshiro(3))
+				@test again_r == refined
+
+			#	Cliques 1 and 3 share no edge, so a community holding both is
+			#	disconnected and no sub-community may span them
+				apart = [isodd(b) ? 1 : 2 for b in truth_r]
+				refined_apart = community_detection_tools._refine_partition(
+					adj_r, apart, 1.0; directed = false, rng = Xoshiro(3))
+				@test communities_are_connected(map_r, refined_apart)
+				for r in unique(refined_apart)
+					@test length(unique(truth_r[findall(==(r), refined_apart)])) == 1
+				end
+
+			#	The directed branch gives the same guarantees on the same graph
+				refined_d = community_detection_tools._refine_partition(
+					adj_r, coarse, 1.0; directed = true, rng = Xoshiro(3))
+				@test maximum(refined_d) < n_r
+				@test communities_are_connected(map_r, refined_d)
+				for r in unique(refined_d)
+					@test length(unique(coarse[findall(==(r), refined_d)])) == 1
+				end
+
+			#	A graph without edges leaves every node alone
+				@test community_detection_tools._refine_partition(
+					spzeros(4, 4), [1, 1, 2, 2], 1.0) == [1, 2, 3, 4]
+
+			#	A randomness that is not positive is refused
+				@test_throws ArgumentError community_detection_tools._refine_partition(
+					adj_r, coarse, 1.0; randomness = 0.0)
+
+			#	The full run still returns connected communities on the same graph,
+			#	directed as the era pipeline calls it
+				run_d = leiden_community_detection(edges_r; nodes = nodes_r, weighted = false,
+												   directed = true, n_runs = 3, seed = 5,
+												   show_progress = false)
+				@test communities_are_connected(map_r, run_d.membership)
+				@test run_d.modularity > 0.0
 		end
 
 	#   CORPUS

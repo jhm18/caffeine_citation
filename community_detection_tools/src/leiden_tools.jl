@@ -9,8 +9,8 @@
 #		leiden_tools.jl  (this file)  Leiden community detection
 #		champ_tools.jl   CHAMP resolution selection
 #
-#	Pulled verbatim from Large_Graph_Similarity.jl. This is the dependency closure
-#	of leiden_community_detection, computed rather than assembled by hand, so the
+#	Pulled from Large_Graph_Similarity.jl. This is the dependency closure of
+#	leiden_community_detection, computed rather than assembled by hand, so the
 #	file runs standalone:
 #
 #		_edgelist_to_sparse_matrix          _remap_membership
@@ -21,6 +21,18 @@
 #		delta_modularity_undirected_best!   _refine_connectivity!
 #		delta_modularity_directed_best!     _contract_by_membership
 #		_leiden_single_run_preprocessed     leiden_community_detection
+#
+#	REVISED 15 DECEMBER 2026: THE REFINEMENT PHASE. The routine pulled from
+#	Large_Graph_Similarity.jl moved nodes, split disconnected communities and
+#	contracted on the result, which is Louvain with a connectivity guarantee. The
+#	refinement phase of Traag, Waltman and van Eck (2019) is now in place, so
+#	this file is no longer verbatim. Five functions were added and one rewritten:
+#
+#		_refinement_penalty                 _sample_refinement_target
+#		_weight_within_community            _refine_partition
+#		_bin_weights_by_subcommunity!       _leiden_single_run_preprocessed (rewritten)
+#
+#	Every partition written before this date came from the earlier routine.
 #
 #	TWO FUNCTIONS DELIBERATELY LEFT BEHIND. logsumexp is titled a modularity helper
 #	in the source but is not reached from leiden_community_detection, so it is dead
@@ -1019,12 +1031,335 @@
 			return S
 	end
 
-#	Leidden Community Helper Function: Single Leiden Run
+#	Helper Function for _refine_partition: Expected-Weight Penalty Between Two Node Sets
+	function _refinement_penalty(a_out::Float64, a_in::Float64,
+	                             b_out::Float64, b_in::Float64,
+	                             γ::Float64, denom::Float64)
+		"""
+		Args:
+			a_out::Float64: total out-degree of the first node set
+			a_in::Float64: total in-degree of the first node set
+			b_out::Float64: total out-degree of the second node set
+			b_in::Float64: total in-degree of the second node set
+			γ::Float64: resolution parameter
+			denom::Float64: sum(adj) for a directed graph, 2 * sum(adj) for an undirected one
+		Returns:
+			Float64: γ times the edge weight the null model expects between the two sets
+		Notes:
+			The quantity is in edge-weight units, the same units as the observed
+			weight it is compared with.
+
+			Directed: γ (a_out b_in + a_in b_out) / m, counting both directions.
+			Undirected: the caller passes the degree as both out and in and
+			denom = 2 * two_m, which reduces this to γ a b / two_m, the single-count
+			form delta_modularity_undirected_best! uses.
+		"""
+
+		#	Assembling Result
+			return γ * (a_out * b_in + a_in * b_out) / denom
+	end
+
+#	Helper Function for _refine_partition: Edge Weight From a Node to the Rest of Its Community
+	function _weight_within_community(adj::SparseMatrixCSC{Float64,Int}, v::Int,
+	                                  membership::Vector{Int})
+		"""
+		Args:
+			adj::SparseMatrixCSC{Float64,Int}: adjacency matrix, or its transpose
+			v::Int: index of the node
+			membership::Vector{Int}: community label per node
+		Returns:
+			Float64: weight stored in column v on rows in v's community, v itself excluded
+		Notes:
+			One stored column is one direction. For a directed graph the caller adds
+			the same quantity from the transpose; for an undirected graph the matrix
+			is symmetric and one column is the whole neighbourhood.
+		"""
+
+		#	Adjacency Internals
+			rows = rowvals(adj)
+			vals = nonzeros(adj)
+			c_v  = membership[v]
+
+		#	Accumulate Over the Stored Column
+			total = 0.0
+			@inbounds for nz in nzrange(adj, v)
+				u = rows[nz]
+				if u != v && membership[u] == c_v
+					total += vals[nz]
+				end
+			end
+
+		#	Assembling Result
+			return total
+	end
+
+#	Helper Function for _refine_partition: Bin a Node's Edge Weights by Sub-Community
+	function _bin_weights_by_subcommunity!(work::Vector{Float64}, touched::Vector{Int},
+	                                       adj::SparseMatrixCSC{Float64,Int}, v::Int,
+	                                       membership::Vector{Int}, refined::Vector{Int})
+		"""
+		Args:
+			work::Vector{Float64}: work vector indexed by sub-community label; modified in place
+			touched::Vector{Int}: labels that received weight; appended to in place
+			adj::SparseMatrixCSC{Float64,Int}: adjacency matrix, or its transpose
+			v::Int: index of the node
+			membership::Vector{Int}: community label per node
+			refined::Vector{Int}: sub-community label per node
+		Returns:
+			Nothing
+		Notes:
+			Only neighbours in v's own community are counted, because refinement
+			never merges across a community boundary. Self-loops are skipped.
+
+			A label is appended to touched the first time it receives weight, so a
+			second call on the transpose adds to the same entries without
+			duplicating labels. The caller zeroes the touched entries afterwards.
+		"""
+
+		#	Adjacency Internals
+			rows = rowvals(adj)
+			vals = nonzeros(adj)
+			c_v  = membership[v]
+
+		#	Walk the Stored Column
+			@inbounds for nz in nzrange(adj, v)
+				u = rows[nz]
+				if u == v || membership[u] != c_v
+					continue
+				end
+				r_u = refined[u]
+				if work[r_u] == 0.0
+					push!(touched, r_u)
+				end
+				work[r_u] += vals[nz]
+			end
+
+		#	Early return
+			return nothing
+	end
+
+#	Helper Function for _refine_partition: Choose the Sub-Community a Node Merges Into
+	function _sample_refinement_target(rng::AbstractRNG, candidates::Vector{Int},
+	                                   increments::Vector{Float64}, randomness::Float64)
+		"""
+		Args:
+			rng::AbstractRNG: random number generator
+			candidates::Vector{Int}: admissible sub-community labels
+			increments::Vector{Float64}: quality increment of merging into each, all ≥ 0
+			randomness::Float64: θ, the temperature of the choice
+		Returns:
+			Int: the chosen label
+		Notes:
+			A candidate is chosen with probability proportional to
+			exp(increment / θ), as in Traag, Waltman and van Eck (2019). The largest
+			increment is subtracted before exponentiating, which leaves the
+			probabilities unchanged and keeps exp from overflowing on the heavy
+			edges of a contracted graph.
+		"""
+
+		#	Early return
+			if length(candidates) == 1
+				return candidates[1]
+			end
+
+		#	Weights Relative to the Best Candidate
+			top     = maximum(increments)
+			weights = Vector{Float64}(undef, length(increments))
+			total   = 0.0
+			best    = 1
+			@inbounds for ix in eachindex(increments)
+				weights[ix] = exp((increments[ix] - top) / randomness)
+				total += weights[ix]
+				if increments[ix] > increments[best]
+					best = ix
+				end
+			end
+
+		#	Draw
+			draw    = rand(rng) * total
+			running = 0.0
+			@inbounds for ix in eachindex(weights)
+				running += weights[ix]
+				if draw < running
+					return candidates[ix]
+				end
+			end
+
+		#	Assembling Result
+			return candidates[best]
+	end
+
+#	Leiden Community Helper Function: Refine Communities Into Well-Connected Sub-Communities
+	function _refine_partition(adj::SparseMatrixCSC{Float64,Int},
+	                           membership::Vector{Int},
+	                           resolution::Float64;
+	                           directed::Bool = false,
+	                           rng::AbstractRNG = Random.default_rng(),
+	                           randomness::Float64 = 0.01)
+		"""
+		Args:
+			adj::SparseMatrixCSC{Float64,Int}: adjacency matrix at the current level
+			membership::Vector{Int}: community label per node, in 1..C
+			resolution::Float64: resolution parameter γ
+			directed::Bool: graph type for modularity (default = false)
+			rng::AbstractRNG: random number generator (default = global default RNG)
+			randomness::Float64: θ of the merge choice (default = 0.01)
+		Returns:
+			Vector{Int}: sub-community label per node, in 1..R
+		Notes:
+			The refinement phase of Traag, Waltman and van Eck (2019). Every node
+			starts alone. Nodes are visited once in random order, and a node that
+			is still alone and is well connected to its community may merge into a
+			well-connected sub-community of the same community, chosen at random
+			among those that do not lower modularity. Staying alone is always among
+			the choices.
+
+			A node set S in community C is well connected when the edge weight
+			between S and the rest of C is at least γ times the weight the null
+			model expects between them (_refinement_penalty).
+
+			The result nests in membership: no sub-community crosses a community
+			boundary. A node merges only into a sub-community it shares an edge
+			with, so every sub-community is connected.
+
+			Quality increments are in edge-weight units, as in the reference
+			implementation, so θ = 0.01 makes the choice close to greedy.
+		"""
+
+		#	Validation
+			n = size(adj, 1)
+			@assert size(adj, 2) == n "_refine_partition: adj must be square"
+			@assert length(membership) == n "_refine_partition: membership length must match adj"
+			if !(randomness > 0.0)
+				throw(ArgumentError("_refine_partition: randomness must be > 0"))
+			end
+
+		#	Degrees and Totals
+			total_weight = sum(adj)
+			k_out = vec(sum(adj, dims = 2))
+			k_in  = directed ? vec(sum(adj, dims = 1)) : k_out
+			denom = directed ? total_weight : 2.0 * total_weight
+
+		#	Early return
+			if n == 0 || total_weight == 0.0
+				return collect(1:n)
+			end
+
+		#	Transpose for the Second Direction
+			adj_t = directed ? copy(transpose(adj)) : adj
+
+		#	Community Degree Totals
+			C = maximum(membership)
+			K_out = zeros(Float64, C)
+			K_in  = zeros(Float64, C)
+			@inbounds for v in 1:n
+				K_out[membership[v]] += k_out[v]
+				K_in[membership[v]]  += k_in[v]
+			end
+
+		#	Every Node Starts Alone
+			refined  = collect(1:n)
+			sub_out  = copy(k_out)
+			sub_in   = copy(k_in)
+			sub_size = ones(Int, n)
+
+		#	Weight From Each Sub-Community to the Rest of Its Community
+			external = zeros(Float64, n)
+			@inbounds for v in 1:n
+				external[v] = _weight_within_community(adj, v, membership)
+				if directed
+					external[v] += _weight_within_community(adj_t, v, membership)
+				end
+			end
+
+		#	Pre-Allocate Work Vectors
+			work       = zeros(Float64, n)
+			touched    = Int[]
+			candidates = Int[]
+			increments = Float64[]
+
+		#	Iterating Over Nodes in Random Order
+			for v in randperm(rng, n)
+				c   = membership[v]
+				r_v = refined[v]
+
+				#	Only a Node Still Alone May Merge
+					if sub_size[r_v] != 1
+						continue
+					end
+
+				#	Only a Well-Connected Node May Merge
+					bound_v = _refinement_penalty(k_out[v], k_in[v],
+					                              K_out[c] - k_out[v], K_in[c] - k_in[v],
+					                              resolution, denom)
+					if external[v] < bound_v
+						continue
+					end
+
+				#	Weight From the Node to Each Sub-Community of Its Community
+					empty!(touched)
+					_bin_weights_by_subcommunity!(work, touched, adj, v, membership, refined)
+					if directed
+						_bin_weights_by_subcommunity!(work, touched, adj_t, v, membership, refined)
+					end
+
+				#	Staying Alone Is Always a Candidate
+					empty!(candidates)
+					empty!(increments)
+					push!(candidates, r_v)
+					push!(increments, 0.0)
+
+				#	Admissible Sub-Communities
+					@inbounds for t in touched
+						#	The Sub-Community Must Be Well Connected
+							bound_t = _refinement_penalty(sub_out[t], sub_in[t],
+							                              K_out[c] - sub_out[t], K_in[c] - sub_in[t],
+							                              resolution, denom)
+							if external[t] < bound_t
+								continue
+							end
+
+						#	The Merge Must Not Lower Modularity
+							increment = work[t] - _refinement_penalty(k_out[v], k_in[v],
+							                                          sub_out[t], sub_in[t],
+							                                          resolution, denom)
+							if increment >= 0.0
+								push!(candidates, t)
+								push!(increments, increment)
+							end
+					end
+
+				#	Choose and Merge
+					target = _sample_refinement_target(rng, candidates, increments, randomness)
+					if target != r_v
+						sub_out[target]  += k_out[v]
+						sub_in[target]   += k_in[v]
+						sub_size[target] += 1
+						sub_size[r_v]     = 0
+						external[target] += external[v] - 2.0 * work[target]
+						refined[v]        = target
+					end
+
+				#	Reset Touched Entries in Work Vector
+					@inbounds for t in touched
+						work[t] = 0.0
+					end
+			end
+
+		#	Compact Labels to 1..R
+			compacted, _ = _remap_membership(refined)
+
+		#	Assembling Result
+			return compacted
+	end
+
+#	Leiden Community Helper Function: Single Leiden Run
 	function _leiden_single_run_preprocessed(adj::SparseMatrixCSC,
 											resolution::Float64,
 											n_iterations::Int;
 											directed::Bool = false,
 											rng::AbstractRNG = Random.default_rng(),
+											randomness::Float64 = 0.01,
 											show_iteration_progress::Bool = false,
 											run_description::String = "")
 		"""
@@ -1034,6 +1369,7 @@
 			n_iterations::Int: maximum iterations per run
 			directed::Bool: graph type for modularity (default = false)
 			rng::AbstractRNG: random number generator (default = global default RNG)
+			randomness::Float64: θ of the refinement phase (default = 0.01)
 			show_iteration_progress::Bool: show per-iteration progress (default = false)
 			run_description::String: description for progress bar (e.g., "Run 1/5")
 		Returns:
@@ -1042,10 +1378,25 @@
 			Assumes adj is already preprocessed (symmetric for undirected, directed
 			otherwise) and weighted-typed.
 
+			Each iteration is one level of the Leiden algorithm (Traag, Waltman and
+			van Eck 2019): local moves, a connectivity split, refinement, and
+			contraction. The graph is contracted on the REFINED partition, and the
+			contracted graph starts from the unrefined communities rather than from
+			singletons. That is what lets a later level move part of a community
+			elsewhere, which a Louvain-style contraction cannot do.
+
 			Phase 1 uses delta_modularity_best! for O(d_i) move evaluation per node
 			rather than O(nnz) full modularity recomputation. Per-node and per-
 			community degree vectors (k, K) are maintained incrementally as moves
-			are accepted.
+			are accepted. It makes one pass over the nodes per level. A level on
+			which nodes moved but refinement merged nothing is contracted onto
+			itself, so the next iteration is a further pass on the same graph.
+
+			The local moves consider only neighbouring communities, never an empty
+			one, so a community can be left disconnected. _refine_connectivity!
+			splits such a community before refinement. The run stops when every
+			community is a single node of the current graph, or when a level
+			neither moves a node nor merges one, or at n_iterations.
 
 			RNG is passed in explicitly to support multi-threaded multi-start runs
 			without touching the global RNG. Callers wanting reproducibility should
@@ -1062,9 +1413,7 @@
 
 		#	Initialize Partition
 			membership = collect(1:size(adj, 1))
-			Q = calculate_modularity(adj, membership; weighted = true, directed = directed, γ = resolution)
 			iteration = 0
-			improved = true
 
 		#	Optional Iteration Progress Bar
 			iter_prog = nothing
@@ -1074,9 +1423,9 @@
 			end
 
 		#	Main Leiden Loop
-			while improved && iteration < n_iterations
-				improved = false
+			while iteration < n_iterations
 				iteration += 1
+				moved = false
 
 				if show_iteration_progress && iter_prog !== nothing
 					next!(iter_prog)
@@ -1155,32 +1504,47 @@
 									K_vec[best_c]  += k_vec[node]
 								end
 								membership[node] = best_c
-								improved = true
+								moved = true
 							end
 					end
 
-				#	Recompute Q After Phase 1
-					Q = calculate_modularity(adj, membership; weighted = true, directed = directed, γ = resolution)
-
-				#	Phase 2: Connectivity Refinement
+				#	Phase 2: Split Disconnected Communities
 					_refine_connectivity!(adj, membership; directed = directed)
+					membership, n_communities = _remap_membership(membership)
 
-				#	Phase 3: Graph Contraction
-					unique_comms = sort(unique(membership))
-					label_map = Dict(old => new for (new, old) in enumerate(unique_comms))
-
-					for i in 1:n_original
-						orig_to_curr[i] = label_map[membership[orig_to_curr[i]]]
+				#	Stop When Every Community Is a Single Node
+					if n_communities == n
+						break
 					end
 
-					adj = _contract_by_membership(adj, membership;
+				#	Phase 3: Refinement Into Well-Connected Sub-Communities
+					refined = _refine_partition(adj, membership, resolution;
+												directed   = directed,
+												rng        = rng,
+												randomness = randomness)
+					n_refined = maximum(refined)
+
+				#	Stop When Nothing Moved and Nothing Merged
+					if !moved && n_refined == n
+						break
+					end
+
+				#	Carry Each Sub-Community's Community to the Contracted Graph
+					next_membership = zeros(Int, n_refined)
+					@inbounds for v in 1:n
+						next_membership[refined[v]] = membership[v]
+					end
+
+				#	Update the Original-Node Mapping
+					@inbounds for i in 1:n_original
+						orig_to_curr[i] = refined[orig_to_curr[i]]
+					end
+
+				#	Phase 4: Graph Contraction on the Refined Partition
+					adj = _contract_by_membership(adj, refined;
 												  directed = directed,
 												  weighted = true)
-					membership = collect(1:size(adj, 1))
-					Q = calculate_modularity(adj, membership;
-											weighted = true,
-											directed = directed,
-											γ = resolution)
+					membership = next_membership
 			end
 
 		#	Complete Iteration Progress If Early Termination
@@ -1421,10 +1785,11 @@
 	- `show_iteration_progress::Bool`: Show per-iteration progress within each run (default `false`).
 
 	**Details**
-	Three-phase optimization per iteration:
+	Four-phase optimization per iteration:
 	1. **Local Moves**: Greedy node moves to neighboring communities, accelerated via delta-modularity (O(degree) per move evaluation).
-	2. **Refinement**: Ensures connectivity within communities (weak connectivity for directed graphs).
-	3. **Contraction**: Hierarchical aggregation preserving directionality and weights.
+	2. **Connectivity**: Splits any community the moves left disconnected (weak connectivity for directed graphs).
+	3. **Refinement**: Within each community, nodes merge into well-connected sub-communities, chosen at random among the merges that do not lower modularity (randomness θ = 0.01).
+	4. **Contraction**: The graph is contracted on the refined sub-communities, and the contracted graph starts from the unrefined communities. Directionality and weights are preserved.
 
 	Optimizes modularity based on graph type:
 	- **Undirected**: `Q = (1/2m) Σ[A_ij - γ(k_i · k_j)/(2m)] δ(c_i, c_j)`

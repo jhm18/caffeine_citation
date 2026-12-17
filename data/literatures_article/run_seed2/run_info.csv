@@ -1,0 +1,14 @@
+item,value
+graph_tool,3.9
+seed,2
+threads,1
+eras,all
+works_fitted,174058
+citing_articles_fitted,34658
+citations,822878
+left_out,0
+groups_per_level,1250 246 54 14 5 2 1 1 1 1 1 1 1 1 1 1 1 1 1
+nested_description_length,5502463.67
+best_supported_level,1
+best_supported_groups,246
+fit_seconds,6412.3
