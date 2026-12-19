@@ -23,10 +23,15 @@ threads: 1
     largest_pair_count                       3473
 
 --- treatment: asinh ---
-    FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']
+    nested description length: 82022.31   (33.3s)
+    level  groups   flat DL      over best  singletons  sizes min/med/max   multi-era  within-group
+   *   0       15      82247.71     0.00%          0       5/   32/   70         11         31.6%
+       1        4      88094.50     7.11%          0     102/  128/  139          4         47.4%
+       2        2      90331.07     9.83%          0     241/  248/  256          2         61.2%
+       3        1      92764.84    12.79%          0     497/  497/  497          1        100.0%
 
 --- treatment: binary ---
-    nested description length: 50283.61   (7.1s)
+    nested description length: 50283.61   (7.2s)
     level  groups   flat DL      over best  singletons  sizes min/med/max   multi-era  within-group
    *   0       22      50916.92     0.00%          0      10/   20/   55         12         10.7%
        1        4      52824.04     3.75%          0      78/  124/  171          3         25.3%
@@ -34,13 +39,20 @@ threads: 1
        3        1      57374.76    12.68%          0     497/  497/  497          1        100.0%
 
 --- treatment: count ---
-    FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']
+    nested description length: 114438.95   (64.6s)
+    level  groups   flat DL      over best  singletons  sizes min/med/max   multi-era  within-group
+   *   0       35     116145.21     0.00%          1       1/   11/   39         19         16.2%
+       1        7     125460.11     8.02%          0       8/   47/  163          5         33.7%
+       2        2     135278.49    16.47%          0      22/  248/  475          2         98.1%
+       3        1     136549.96    17.57%          0     497/  497/  497          1        100.0%
 
 wrote:
     data/literatures_community/alpha1.00_g120_e14_test/input_summary.csv
+    data/literatures_community/alpha1.00_g120_e14_test/community_literatures_asinh.csv
     data/literatures_community/alpha1.00_g120_e14_test/community_literatures_binary.csv
+    data/literatures_community/alpha1.00_g120_e14_test/community_literatures_count.csv
     data/literatures_community/alpha1.00_g120_e14_test/level_summary.csv
     data/literatures_community/alpha1.00_g120_e14_test/temporal_organization.csv
     data/literatures_community/alpha1.00_g120_e14_test/run_info.csv
 
-FINISHED WITH FAILURES: asinh_outcome, count_outcome
+OK

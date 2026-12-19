@@ -1,0 +1,75 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+┌ Info: Profiling era networks
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files/eras_7yr"
+└   N_ERAS = 18
+┌ Info: Era profiles written
+└   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64/era_profiles.tsv"
+[ Info:   Era  1:      2 vertices,       1 arcs,     1 components, giant 100.0%,     1 citing,     0 both-degree,     1 restored  [below the screen]
+[ Info:   Era  2:     13 vertices,       9 arcs,     4 components, giant  46.2%,     5 citing,     1 both-degree,     3 restored  [below the screen]
+[ Info:   Era  3:     11 vertices,       7 arcs,     4 components, giant  36.4%,     4 citing,     0 both-degree,     3 restored  [below the screen]
+[ Info:   Era  4:     40 vertices,      31 arcs,     9 components, giant  25.0%,    10 citing,     0 both-degree,     5 restored  [below the screen]
+[ Info:   Era  5:     87 vertices,      76 arcs,    17 components, giant  24.1%,    23 citing,     2 both-degree,    12 restored  [below the screen]
+[ Info:   Era  6:     45 vertices,      38 arcs,     8 components, giant  17.8%,    10 citing,     1 both-degree,     1 restored  [below the screen]
+[ Info:   Era  7:    122 vertices,     121 arcs,    21 components, giant  27.9%,    43 citing,     5 both-degree,    11 restored  [below the screen]
+[ Info:   Era  8:    145 vertices,     149 arcs,    17 components, giant  30.3%,    39 citing,     9 both-degree,     5 restored  [below the screen]
+[ Info:   Era  9:    300 vertices,     294 arcs,    39 components, giant  32.3%,    66 citing,     8 both-degree,    19 restored  [below the screen]
+[ Info:   Era 10:   1094 vertices,    1464 arcs,    47 components, giant  75.0%,   192 citing,    46 both-degree,    28 restored  [viable]
+[ Info:   Era 11:   2629 vertices,    3889 arcs,    91 components, giant  81.0%,   518 citing,   179 both-degree,    44 restored  [viable]
+[ Info:   Era 12:   4268 vertices,    6361 arcs,   127 components, giant  87.2%,   897 citing,   297 both-degree,    77 restored  [viable]
+[ Info:   Era 13:  10479 vertices,   15637 arcs,   186 components, giant  88.1%,  1627 citing,   484 both-degree,    89 restored  [viable]
+[ Info:   Era 14:  27380 vertices,   44575 arcs,   516 components, giant  89.2%,  4244 citing,  1345 both-degree,   243 restored  [viable]
+[ Info:   Era 15:  32848 vertices,   49263 arcs,   534 components, giant  90.3%,  4626 citing,  1676 both-degree,   269 restored  [viable]
+[ Info:   Era 16:  45508 vertices,   67081 arcs,   608 components, giant  91.3%,  5891 citing,  2516 both-degree,   250 restored  [viable]
+[ Info:   Era 17:  76070 vertices,  113008 arcs,   857 components, giant  91.9%,  9080 citing,  4185 both-degree,   346 restored  [viable]
+[ Info:   Era 18:   3001 vertices,    2598 arcs,   534 components, giant  26.7%,   856 citing,   105 both-degree,   362 restored  [below the screen]
+┌ Info: Viable eras
+│   n = 8
+│   eras = 8-element Vector{Int64}: …
+│   MIN_GIANT_VERTICES = 500
+└   MIN_GIANT_SHARE = 0.5
+┌ Info: CHAMP sweeps
+│   sweep_eras = 3-element Vector{Int64}: …
+│   Threads.nthreads() = 8
+│   RESOLUTION_RANGE = (0.02, 1.0)
+│   N_RESOLUTIONS = 64
+└   OUT_DIR = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:04:43[KCHAMP γ sweep (8 threads)  28%|███████▎                  |  ETA: 0:00:26[KCHAMP γ sweep (8 threads)  41%|██████████▌               |  ETA: 0:00:15[KCHAMP γ sweep (8 threads)  52%|█████████████▍            |  ETA: 0:00:10[KCHAMP γ sweep (8 threads)  59%|███████████████▌          |  ETA: 0:00:07[KCHAMP γ sweep (8 threads)  91%|███████████████████████▌  |  ETA: 0:00:01[KCHAMP γ sweep (8 threads)  95%|████████████████████████▊ |  ETA: 0:00:01[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:11[K
+┌ Info: Era 11 done
+│   seconds = 14.931209297
+│   d.W = 518
+│   d.n_restored_components = 44
+│   d.k_eff_citer_min = 2.298790308762551
+│   d.k_eff_citer_max = 22.91409052092229
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.2252641356089632
+│   d.n_dominant = 15
+└   d.gamma_star = 0.035555555555555556
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:00:25[KCHAMP γ sweep (8 threads)  19%|████▉                     |  ETA: 0:00:07[KCHAMP γ sweep (8 threads)  30%|███████▊                  |  ETA: 0:00:06[KCHAMP γ sweep (8 threads)  41%|██████████▌               |  ETA: 0:00:05[KCHAMP γ sweep (8 threads)  56%|██████████████▋           |  ETA: 0:00:03[KCHAMP γ sweep (8 threads)  66%|█████████████████         |  ETA: 0:00:03[KCHAMP γ sweep (8 threads)  75%|███████████████████▌      |  ETA: 0:00:02[KCHAMP γ sweep (8 threads)  81%|█████████████████████▏    |  ETA: 0:00:01[KCHAMP γ sweep (8 threads)  97%|█████████████████████████▎|  ETA: 0:00:00[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:06[K
+┌ Info: Era 12 done
+│   seconds = 6.639319288
+│   d.W = 897
+│   d.n_restored_components = 77
+│   d.k_eff_citer_min = 1.8619820653746022
+│   d.k_eff_citer_max = 19.251321928460342
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.17369027977362642
+│   d.n_dominant = 10
+└   d.gamma_star = 0.051111111111111114
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:02:37[KCHAMP γ sweep (8 threads)  19%|████▉                     |  ETA: 0:00:44[KCHAMP γ sweep (8 threads)  34%|█████████                 |  ETA: 0:00:29[KCHAMP γ sweep (8 threads)  45%|███████████▊              |  ETA: 0:00:25[KCHAMP γ sweep (8 threads)  61%|███████████████▉          |  ETA: 0:00:16[KCHAMP γ sweep (8 threads)  62%|████████████████▎         |  ETA: 0:00:15[KCHAMP γ sweep (8 threads)  64%|████████████████▋         |  ETA: 0:00:17[KCHAMP γ sweep (8 threads)  80%|████████████████████▊     |  ETA: 0:00:09[KCHAMP γ sweep (8 threads)  86%|██████████████████████▍   |  ETA: 0:00:06[KCHAMP γ sweep (8 threads)  89%|███████████████████████▏  |  ETA: 0:00:05[KCHAMP γ sweep (8 threads)  94%|████████████████████████▍ |  ETA: 0:00:03[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:40[K
+┌ Info: Era 13 done
+│   seconds = 40.880221011
+│   d.W = 1627
+│   d.n_restored_components = 89
+│   d.k_eff_citer_min = 2.853607476151925
+│   d.k_eff_citer_max = 23.71320690489201
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.14627094612013405
+│   d.n_dominant = 18
+└   d.gamma_star = 0.16
+┌ Info: Summary complete
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64/champ_sweep_summary_eras_11_12_13.tsv"
+│   eras_written =
+│    3-element Vector{Int64}:
+│     11
+│     12
+└     13

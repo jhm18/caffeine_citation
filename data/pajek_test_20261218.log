@@ -1,0 +1,11 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+Project community_detection_tools v0.1.0
+Status `/workspace/caffeine_citation/community_detection_tools/Project.toml`
+  [a93c6f00] DataFrames v1.8.2
+  [92933f4c] ProgressMeter v1.11.0
+  [37e2e46d] LinearAlgebra v1.11.0
+  [9a3f8284] Random v1.11.0
+  [2f01184e] SparseArrays v1.11.0
+  [8dfed614] Test v1.11.0
+Test Summary: | Pass  Total  Time
+pajek_io      |  182    182  7.6s

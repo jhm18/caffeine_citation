@@ -70,6 +70,21 @@
 #		julia --threads auto community_detection_tools/champ_sweep_new_eras.jl --calibrate \
 #		      --range 0.02,6.0 --points 64 --specs "1.0,120;0.5,120;0.0,120;1.0,90;1.0,160"
 #
+#	A finer grid for the low resolutions (added 19 December 2026). The early eras
+#	are calibrated at low gamma, where few large communities make k_eff move in
+#	steps that a grid spaced for 0.02-6.0 steps over. Sweep those eras a second
+#	time on a finer grid, which is written to its own directory:
+#		julia --threads auto community_detection_tools/champ_sweep_new_eras.jl \
+#		      --range 0.02,1.0 --points 64 11 12 13
+#	then name that grid when calibrating on the main one:
+#		julia --threads auto community_detection_tools/champ_sweep_new_eras.jl --calibrate \
+#		      --range 0.02,6.0 --points 64 --fine-range 0.02,1.0 --fine-points 64 \
+#		      --specs "1.0,120;0.5,120;0.0,120;1.0,90;1.0,160"
+#	For each era with a sweep in the finer grid's directory, the two curves are
+#	pooled and the selection rule is applied to the pooled curve. Partitions are
+#	written to the main grid's directory as before, and the calibration table
+#	records which grid each era's gamma came from.
+#
 #	Outputs, in pajek_files/champ_sweep_7yr/gamma_<min>_<max>_n<points>/:
 #		era<NN>_sweep.tsv                one row per gamma, with the calibration curve
 #		era<NN>_local_gamma.clu          the elbow partition, an envelope diagnostic
@@ -408,7 +423,8 @@ using community_detection_tools
 
 		#	Walk, Skipping Each Valued Flag and Its Value
 			valued = ("--alpha", "--anchor-g", "--anchor-era", "--tolerance",
-			          "--seeds", "--probe-gammas", "--spec", "--specs", "--range", "--points")
+			          "--seeds", "--probe-gammas", "--spec", "--specs", "--range", "--points",
+			          "--fine-range", "--fine-points")
 			out = String[]
 			skip = false
 			for a in args
@@ -570,10 +586,92 @@ using community_detection_tools
 #   CALIBRATION EXECUTION #
 ###########################
 
+#	Helper Function for the Command Line: Directory of the Finer Grid
+	function fine_grid_directory(args::Vector{String})
+		"""
+		Args:
+			args::Vector{String}: ARGS
+		Returns:
+			String: the finer grid's sweep directory, or "" when none was named
+		Notes:
+			--fine-range lo,hi and --fine-points n name a second grid in the same
+			way --range and --points name the main one, so the directory is found
+			by the same tag. Naming a grid that has no directory on disk is an
+			error, not a silent fall back to the main grid.
+		"""
+
+		#	Read the Flags
+			range_raw = option_value(args, "--fine-range", "")
+			points    = option_value(args, "--fine-points", 0)
+			if isempty(range_raw) && points == 0
+				return ""
+			end
+			if isempty(range_raw) || points <= 0
+				error("--fine-range and --fine-points must be given together")
+			end
+			parts = parse.(Float64, split(range_raw, ','))
+			length(parts) == 2 || error("--fine-range needs lo,hi")
+
+		#	Resolve the Directory
+			tag = "gamma_$(parts[1])_$(parts[2])_n$(points)"
+			directory = joinpath(PROJECT_DIR, "pajek_files", "champ_sweep_7yr", tag)
+			if tag == GRID_TAG
+				error("--fine-range and --fine-points name the main grid")
+			end
+			if !isdir(directory)
+				error("No sweep directory for the finer grid: $directory")
+			end
+
+		#	Assembling Result
+			return directory
+	end
+
+#	Helper Function for run_calibration: Pool an Era's Calibration Curves
+	function pooled_calibration_curve(era::Int, fine_dir::AbstractString)
+		"""
+		Args:
+			era::Int: era number
+			fine_dir::AbstractString: the finer grid's directory, or ""
+		Returns:
+			NamedTuple: gamma, k_eff and grid (the tag of the grid each point came
+				from), in gamma order
+		Notes:
+			The main grid's sweep is required. The finer grid's sweep is used when
+			its file exists for this era and skipped otherwise, so eras that were
+			not swept a second time are calibrated exactly as before. A gamma
+			present in both grids is taken from the main one.
+		"""
+
+		#	Main Grid
+			main = read_champ_sweep(joinpath(OUT_DIR, @sprintf("era%02d_sweep.tsv", era)))
+			gammas = Float64.(main.gamma)
+			k_eff  = Float64.(main.k_eff_citer)
+			grid   = fill(GRID_TAG, length(gammas))
+
+		#	Finer Grid, Where Present
+			fine_path = isempty(fine_dir) ? "" : joinpath(fine_dir, @sprintf("era%02d_sweep.tsv", era))
+			if !isempty(fine_path) && isfile(fine_path)
+				fine = read_champ_sweep(fine_path)
+				fine_tag = basename(fine_dir)
+				for (g, k) in zip(Float64.(fine.gamma), Float64.(fine.k_eff_citer))
+					if !any(x -> isapprox(x, g; atol = 1e-12), gammas)
+						push!(gammas, g)
+						push!(k_eff, k)
+						push!(grid, fine_tag)
+					end
+				end
+			end
+
+		#	Assembling Result
+			order = sortperm(gammas)
+			return (gamma = gammas[order], k_eff = k_eff[order], grid = grid[order])
+	end
+
 #	Calibrate and Write One Specification
 	function run_calibration(eras::Vector{Int}, profiles::DataFrame;
 	                         alpha::Float64, anchor_g::Float64, anchor_era::Int,
-	                         tolerance::Float64, spec::AbstractString)
+	                         tolerance::Float64, spec::AbstractString,
+	                         fine_dir::AbstractString = "")
 		"""
 		Args:
 			eras::Vector{Int}: eras to calibrate and write
@@ -584,6 +682,8 @@ using community_detection_tools
 			anchor_era::Int: the era the anchor is set in
 			tolerance::Float64: relative deviation accepted as calibrated
 			spec::AbstractString: specification tag, the output subdirectory
+			fine_dir::AbstractString: directory of a finer grid whose sweeps are
+				pooled with the main grid's, or "" for the main grid alone
 		Returns:
 			Vector{Int}: eras that failed
 		Notes:
@@ -602,6 +702,11 @@ using community_detection_tools
 
 			The anchor era must be among the eras calibrated, or at least have a
 			profile row, because W_ref comes from it.
+
+			With fine_dir given, an era that has a sweep there is calibrated on the
+			two curves pooled. The selection rule is unchanged; it simply has more
+			grid points to choose among where the curve is steep. gamma_grid in the
+			table names the grid the selected gamma came from.
 		"""
 
 		#	Validation
@@ -619,7 +724,7 @@ using community_detection_tools
 			spec_dir = joinpath(OUT_DIR, "specifications", spec)
 			mkpath(spec_dir)
 			acquire_lock(LOCK_FILE)
-			@info "Calibration" spec alpha anchor_g anchor_era W_ref k_ref tolerance spec_dir
+			@info "Calibration" spec alpha anchor_g anchor_era W_ref k_ref tolerance spec_dir fine_dir
 
 		#	Iterating Over Eras
 			rows = NamedTuple[]
@@ -639,9 +744,10 @@ using community_detection_tools
 							target = k_ref * (W_e / W_ref)^alpha
 
 						#	Invert the Era's Curve
-							sweep = read_champ_sweep(joinpath(OUT_DIR, @sprintf("era%02d_sweep.tsv", era)))
-							cal = calibrate_resolution(sweep.gamma, sweep.k_eff_citer, target;
+							curve = pooled_calibration_curve(era, fine_dir)
+							cal = calibrate_resolution(curve.gamma, curve.k_eff, target;
 							                           tolerance = tolerance)
+							gamma_grid = curve.grid[cal.index]
 
 						#	Write the Partition at That Gamma
 							out = write_partition_at_resolution(net_file, cal.gamma;
@@ -682,11 +788,16 @@ using community_detection_tools
 							             largest_share_citer      = out.meta.largest_share_citer,
 							             size_gini_citer          = out.meta.size_gini_citer,
 							             max_penalty_share        = out.meta.max_penalty_share,
-							             clu                      = out.clu))
+							             clu                      = out.clu,
+							             gamma_grid               = gamma_grid,
+							             n_grid_points            = length(curve.gamma)))
 							@info @sprintf("  Era %2d: target k_eff %7.2f  gamma %5.2f  sweep %7.2f (%+5.1f%%)  written %7.2f (%+5.1f%%)  met %s  at_bound %s  within [%4.2f, %4.2f]",
 								era, target, cal.gamma, cal.achieved_k_eff, 100 * cal.relative_deviation,
 								out.meta.achieved_k_eff_citer, 100 * out.meta.relative_deviation,
 								cal.met, cal.at_bound, cal.gamma_within_min, cal.gamma_within_max)
+							if gamma_grid != GRID_TAG
+								@info @sprintf("          gamma %.4f taken from the finer grid %s", cal.gamma, gamma_grid)
+							end
 					catch err
 						@error "Era $era calibration failed" exception = (err, catch_backtrace())
 						push!(failed, era)
@@ -795,6 +906,7 @@ using community_detection_tools
 			anchor_era = option_value(args, "--anchor-era", DEFAULT_ANCHOR_ERA)
 			tolerance  = option_value(args, "--tolerance", DEFAULT_TOLERANCE)
 			specs_arg  = option_value(args, "--specs", "")
+			fine_dir   = fine_grid_directory(args)
 			pairs = if isempty(specs_arg)
 				[(option_value(args, "--alpha", DEFAULT_ALPHA),
 				  option_value(args, "--anchor-g", DEFAULT_ANCHOR_G))]
@@ -812,7 +924,7 @@ using community_detection_tools
 					cal_failed = run_calibration(cal_eras, profiles;
 					                             alpha = alpha, anchor_g = anchor_g,
 					                             anchor_era = anchor_era, tolerance = tolerance,
-					                             spec = spec)
+					                             spec = spec, fine_dir = fine_dir)
 					if !isempty(cal_failed)
 						@warn "Eras that did not complete" spec cal_failed
 					end

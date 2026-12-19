@@ -1,0 +1,40 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+Project community_detection_tools v0.1.0
+Status `/workspace/caffeine_citation/community_detection_tools/Project.toml`
+  [a93c6f00] DataFrames v1.8.2
+  [92933f4c] ProgressMeter v1.11.0
+  [37e2e46d] LinearAlgebra v1.11.0
+  [9a3f8284] Random v1.11.0
+  [2f01184e] SparseArrays v1.11.0
+  [8dfed614] Test v1.11.0
+┌ Info: Test_champ_tools
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files"
+│   CORPUS_ERA = 12
+│   CORPUS_GAMMAS = 8
+└   nthreads = 1
+┌ Info: corpus era 12
+│   vertices = 18256
+│   arcs = 17939
+│   gamma_selected = 0.3429
+│   communities = 649
+│   modularity = 0.9973
+│   dominant_partitions = 8
+│   modularity_range = 0.0086
+│   community_count_range = 28
+│   P_range = 131.68
+└   seconds = 1.1
+┌ Info: sweep
+│   gammas =
+│    8-element Vector{Float64}:
+│     0.1
+│     ⋮
+│   communities =
+│    8-element Vector{Int64}:
+│     642
+│       ⋮
+│   modularities =
+│    8-element Vector{Float64}:
+│     0.999
+└     ⋮
+Test Summary: | Pass  Total   Time
+champ_tools   |   67     67  15.9s

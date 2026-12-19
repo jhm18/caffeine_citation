@@ -1,0 +1,46 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+┌ Info: Profiling era networks
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files/eras_7yr"
+└   N_ERAS = 18
+┌ Info: Era profiles written
+└   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64/era_profiles.tsv"
+[ Info:   Era  1:      2 vertices,       1 arcs,     1 components, giant 100.0%,     1 citing,     0 both-degree,     1 restored  [below the screen]
+[ Info:   Era  2:     13 vertices,       9 arcs,     4 components, giant  46.2%,     5 citing,     1 both-degree,     3 restored  [below the screen]
+[ Info:   Era  3:     11 vertices,       7 arcs,     4 components, giant  36.4%,     4 citing,     0 both-degree,     3 restored  [below the screen]
+[ Info:   Era  4:     40 vertices,      31 arcs,     9 components, giant  25.0%,    10 citing,     0 both-degree,     5 restored  [below the screen]
+[ Info:   Era  5:     87 vertices,      76 arcs,    17 components, giant  24.1%,    23 citing,     2 both-degree,    12 restored  [below the screen]
+[ Info:   Era  6:     45 vertices,      38 arcs,     8 components, giant  17.8%,    10 citing,     1 both-degree,     1 restored  [below the screen]
+[ Info:   Era  7:    122 vertices,     121 arcs,    21 components, giant  27.9%,    43 citing,     5 both-degree,    11 restored  [below the screen]
+[ Info:   Era  8:    145 vertices,     149 arcs,    17 components, giant  30.3%,    39 citing,     9 both-degree,     5 restored  [below the screen]
+[ Info:   Era  9:    300 vertices,     294 arcs,    39 components, giant  32.3%,    66 citing,     8 both-degree,    19 restored  [below the screen]
+[ Info:   Era 10:   1094 vertices,    1464 arcs,    47 components, giant  75.0%,   192 citing,    46 both-degree,    28 restored  [viable]
+[ Info:   Era 11:   2629 vertices,    3889 arcs,    91 components, giant  81.0%,   518 citing,   179 both-degree,    44 restored  [viable]
+[ Info:   Era 12:   4268 vertices,    6361 arcs,   127 components, giant  87.2%,   897 citing,   297 both-degree,    77 restored  [viable]
+[ Info:   Era 13:  10479 vertices,   15637 arcs,   186 components, giant  88.1%,  1627 citing,   484 both-degree,    89 restored  [viable]
+[ Info:   Era 14:  27380 vertices,   44575 arcs,   516 components, giant  89.2%,  4244 citing,  1345 both-degree,   243 restored  [viable]
+[ Info:   Era 15:  32848 vertices,   49263 arcs,   534 components, giant  90.3%,  4626 citing,  1676 both-degree,   269 restored  [viable]
+[ Info:   Era 16:  45508 vertices,   67081 arcs,   608 components, giant  91.3%,  5891 citing,  2516 both-degree,   250 restored  [viable]
+[ Info:   Era 17:  76070 vertices,  113008 arcs,   857 components, giant  91.9%,  9080 citing,  4185 both-degree,   346 restored  [viable]
+[ Info:   Era 18:   3001 vertices,    2598 arcs,   534 components, giant  26.7%,   856 citing,   105 both-degree,   362 restored  [below the screen]
+┌ Info: Viable eras
+│   n = 8
+│   eras = 8-element Vector{Int64}: …
+│   MIN_GIANT_VERTICES = 500
+└   MIN_GIANT_SHARE = 0.5
+┌ Info: Calibration
+│   spec = "alpha1.00_g120_e14"
+│   alpha = 1.0
+│   anchor_g = 120.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 35.36666666666667
+│   tolerance = 0.1
+└   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64/specifications/alpha1.00_g120_e14"
+[ Info:   Era 11: target k_eff    4.32  gamma  0.08  sweep    4.38 ( +1.4%)  written    4.38 ( +1.4%)  met true  at_bound false  within [0.05, 0.08]
+[ Info:   Era 12: target k_eff    7.48  gamma  0.33  sweep    7.43 ( -0.6%)  written    7.43 ( -0.6%)  met true  at_bound false  within [0.30, 0.41]
+[ Info:   Era 13: target k_eff   13.56  gamma  0.56  sweep   13.51 ( -0.3%)  written   13.51 ( -0.3%)  met true  at_bound false  within [0.53, 0.61]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64/specifications/alpha1.00_g120_e14/calibration_alpha1.00_g120_e14.tsv"
+│   eras_written = 3-element Vector{Int64}: …
+│   n_met = 3
+└   n_at_bound = 0

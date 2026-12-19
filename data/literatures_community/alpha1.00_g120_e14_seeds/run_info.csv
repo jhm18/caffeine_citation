@@ -1,0 +1,9 @@
+item,value
+graph_tool,3.9
+first_seed,20261217
+n_seeds,5
+threads,1
+min_articles,5
+treatments,asinh
+match_mass,pairs
+failures,0

@@ -1,0 +1,6 @@
+treatment,seed,groups_per_level,best_level,nested_description_length,n_fitted_groups,n_literatures,n_set_aside,n_assigned,n_unassigned,loo_tested,loo_accuracy,loo_accuracy_previous_era,loo_baseline,last_era_fitted_in_literature,last_era_same_literature,fit_seconds
+asinh,20261217,15 4 2 1,0,82022.31,15,10,191,191,0,298,0.6879,0.7238,0.1879,52,43,33.4
+asinh,20261218,13 3 1,0,81926.86,13,8,224,224,0,265,0.6943,0.7639,0.1962,53,44,31.0
+asinh,20261219,17 4 1,0,81367.67,17,11,191,191,0,298,0.6812,0.7048,0.151,12,6,48.8
+asinh,20261220,16 4 2 1,0,81450.47,16,9,254,254,0,235,0.6,0.5238,0.1957,56,41,51.0
+asinh,20261221,21 4 2 1,0,81713.28,21,11,224,224,0,265,0.6151,0.5417,0.2075,10,5,79.0

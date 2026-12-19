@@ -1,0 +1,121 @@
+nohup: ignoring input
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+┌ Info: Profiling era networks
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files/eras_7yr"
+└   N_ERAS = 18
+┌ Info: Era profiles written
+└   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/era_profiles.tsv"
+[ Info:   Era  1:      2 vertices,       1 arcs,     1 components, giant 100.0%,     1 citing,     0 both-degree,     1 restored  [below the screen]
+[ Info:   Era  2:     13 vertices,       9 arcs,     4 components, giant  46.2%,     5 citing,     1 both-degree,     3 restored  [below the screen]
+[ Info:   Era  3:     11 vertices,       7 arcs,     4 components, giant  36.4%,     4 citing,     0 both-degree,     3 restored  [below the screen]
+[ Info:   Era  4:     40 vertices,      31 arcs,     9 components, giant  25.0%,    10 citing,     0 both-degree,     5 restored  [below the screen]
+[ Info:   Era  5:     87 vertices,      76 arcs,    17 components, giant  24.1%,    23 citing,     2 both-degree,    12 restored  [below the screen]
+[ Info:   Era  6:     45 vertices,      38 arcs,     8 components, giant  17.8%,    10 citing,     1 both-degree,     1 restored  [below the screen]
+[ Info:   Era  7:    122 vertices,     121 arcs,    21 components, giant  27.9%,    43 citing,     5 both-degree,    11 restored  [below the screen]
+[ Info:   Era  8:    145 vertices,     149 arcs,    17 components, giant  30.3%,    39 citing,     9 both-degree,     5 restored  [below the screen]
+[ Info:   Era  9:    300 vertices,     294 arcs,    39 components, giant  32.3%,    66 citing,     8 both-degree,    19 restored  [below the screen]
+[ Info:   Era 10:   1094 vertices,    1464 arcs,    47 components, giant  75.0%,   192 citing,    46 both-degree,    28 restored  [viable]
+[ Info:   Era 11:   2629 vertices,    3889 arcs,    91 components, giant  81.0%,   518 citing,   179 both-degree,    44 restored  [viable]
+[ Info:   Era 12:   4268 vertices,    6361 arcs,   127 components, giant  87.2%,   897 citing,   297 both-degree,    77 restored  [viable]
+[ Info:   Era 13:  10479 vertices,   15637 arcs,   186 components, giant  88.1%,  1627 citing,   484 both-degree,    89 restored  [viable]
+[ Info:   Era 14:  27380 vertices,   44575 arcs,   516 components, giant  89.2%,  4244 citing,  1345 both-degree,   243 restored  [viable]
+[ Info:   Era 15:  32848 vertices,   49263 arcs,   534 components, giant  90.3%,  4626 citing,  1676 both-degree,   269 restored  [viable]
+[ Info:   Era 16:  45508 vertices,   67081 arcs,   608 components, giant  91.3%,  5891 citing,  2516 both-degree,   250 restored  [viable]
+[ Info:   Era 17:  76070 vertices,  113008 arcs,   857 components, giant  91.9%,  9080 citing,  4185 both-degree,   346 restored  [viable]
+[ Info:   Era 18:   3001 vertices,    2598 arcs,   534 components, giant  26.7%,   856 citing,   105 both-degree,   362 restored  [below the screen]
+┌ Info: Viable eras
+│   n = 8
+│   eras = 8-element Vector{Int64}: …
+│   MIN_GIANT_VERTICES = 500
+└   MIN_GIANT_SHARE = 0.5
+┌ Info: CHAMP sweeps
+│   sweep_eras = 7-element Vector{Int64}: …
+│   Threads.nthreads() = 8
+│   RESOLUTION_RANGE = (0.02, 6.0)
+│   N_RESOLUTIONS = 64
+└   OUT_DIR = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64"
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:04:45[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:12[K
+┌ Info: Era 11 done
+│   seconds = 15.576959725
+│   d.W = 518
+│   d.n_restored_components = 44
+│   d.k_eff_citer_min = 2.298790308762551
+│   d.k_eff_citer_max = 82.86720197652872
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.34169278996865204
+│   d.n_dominant = 22
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:00:33[KCHAMP γ sweep (8 threads)  19%|████▉                     |  ETA: 0:00:09[KCHAMP γ sweep (8 threads)  30%|███████▊                  |  ETA: 0:00:07[KCHAMP γ sweep (8 threads)  42%|███████████               |  ETA: 0:00:06[KCHAMP γ sweep (8 threads)  50%|█████████████             |  ETA: 0:00:04[KCHAMP γ sweep (8 threads)  58%|███████████████           |  ETA: 0:00:04[KCHAMP γ sweep (8 threads)  66%|█████████████████         |  ETA: 0:00:03[KCHAMP γ sweep (8 threads)  75%|███████████████████▌      |  ETA: 0:00:02[KCHAMP γ sweep (8 threads)  81%|█████████████████████▏    |  ETA: 0:00:02[KCHAMP γ sweep (8 threads)  97%|█████████████████████████▎|  ETA: 0:00:00[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:08[K
+┌ Info: Era 12 done
+│   seconds = 8.29531148
+│   d.W = 897
+│   d.n_restored_components = 77
+│   d.k_eff_citer_min = 1.8619820653746022
+│   d.k_eff_citer_max = 101.29787234042553
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.179525000696963
+│   d.n_dominant = 21
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:03:15[KCHAMP γ sweep (8 threads)  11%|██▉                       |  ETA: 0:00:53[KCHAMP γ sweep (8 threads)  16%|████                      |  ETA: 0:01:09[KCHAMP γ sweep (8 threads)  31%|████████▏                 |  ETA: 0:00:42[KCHAMP γ sweep (8 threads)  41%|██████████▌               |  ETA: 0:00:37[KCHAMP γ sweep (8 threads)  56%|██████████████▋           |  ETA: 0:00:25[KCHAMP γ sweep (8 threads)  72%|██████████████████▊       |  ETA: 0:00:15[KCHAMP γ sweep (8 threads)  83%|█████████████████████▌    |  ETA: 0:00:09[KCHAMP γ sweep (8 threads)  95%|████████████████████████▊ |  ETA: 0:00:02[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:00:50[K
+┌ Info: Era 13 done
+│   seconds = 50.812988537
+│   d.W = 1627
+│   d.n_restored_components = 89
+│   d.k_eff_citer_min = 2.938306343746219
+│   d.k_eff_citer_max = 114.8180004337454
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.1982426742287531
+│   d.n_dominant = 21
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:23:22[KCHAMP γ sweep (8 threads)  19%|████▉                     |  ETA: 0:06:32[KCHAMP γ sweep (8 threads)  22%|█████▊                    |  ETA: 0:05:23[KCHAMP γ sweep (8 threads)  38%|█████████▊                |  ETA: 0:03:46[KCHAMP γ sweep (8 threads)  39%|██████████▏               |  ETA: 0:04:41[KCHAMP γ sweep (8 threads)  55%|██████████████▎           |  ETA: 0:03:07[KCHAMP γ sweep (8 threads)  58%|███████████████           |  ETA: 0:02:45[KCHAMP γ sweep (8 threads)  66%|█████████████████         |  ETA: 0:02:22[KCHAMP γ sweep (8 threads)  67%|█████████████████▌        |  ETA: 0:02:12[KCHAMP γ sweep (8 threads)  69%|█████████████████▉        |  ETA: 0:02:03[KCHAMP γ sweep (8 threads)  70%|██████████████████▎       |  ETA: 0:01:54[KCHAMP γ sweep (8 threads)  72%|██████████████████▊       |  ETA: 0:01:46[KCHAMP γ sweep (8 threads)  84%|██████████████████████    |  ETA: 0:00:59[KCHAMP γ sweep (8 threads)  88%|██████████████████████▊   |  ETA: 0:00:45[KCHAMP γ sweep (8 threads)  89%|███████████████████████▏  |  ETA: 0:00:44[KCHAMP γ sweep (8 threads)  92%|████████████████████████  |  ETA: 0:00:31[KCHAMP γ sweep (8 threads)  94%|████████████████████████▍ |  ETA: 0:00:24[KCHAMP γ sweep (8 threads)  95%|████████████████████████▊ |  ETA: 0:00:18[KCHAMP γ sweep (8 threads)  97%|█████████████████████████▎|  ETA: 0:00:12[KCHAMP γ sweep (8 threads)  98%|█████████████████████████▋|  ETA: 0:00:06[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:06:01[K
+┌ Info: Era 14 done
+│   seconds = 361.403688647
+│   d.W = 4244
+│   d.n_restored_components = 243
+│   d.k_eff_citer_min = 3.203826761216262
+│   d.k_eff_citer_max = 130.15996531290648
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.19652883649900393
+│   d.n_dominant = 20
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:32:16[KCHAMP γ sweep (8 threads)   6%|█▋                        |  ETA: 0:15:38[KCHAMP γ sweep (8 threads)  19%|████▉                     |  ETA: 0:09:03[KCHAMP γ sweep (8 threads)  25%|██████▌                   |  ETA: 0:06:17[KCHAMP γ sweep (8 threads)  27%|██████▉                   |  ETA: 0:08:38[KCHAMP γ sweep (8 threads)  28%|███████▎                  |  ETA: 0:07:59[KCHAMP γ sweep (8 threads)  31%|████████▏                 |  ETA: 0:06:53[KCHAMP γ sweep (8 threads)  33%|████████▌                 |  ETA: 0:06:25[KCHAMP γ sweep (8 threads)  38%|█████████▊                |  ETA: 0:05:13[KCHAMP γ sweep (8 threads)  39%|██████████▏               |  ETA: 0:06:29[KCHAMP γ sweep (8 threads)  41%|██████████▌               |  ETA: 0:06:05[KCHAMP γ sweep (8 threads)  42%|███████████               |  ETA: 0:05:43[KCHAMP γ sweep (8 threads)  45%|███████████▊              |  ETA: 0:05:02[KCHAMP γ sweep (8 threads)  50%|█████████████             |  ETA: 0:04:10[KCHAMP γ sweep (8 threads)  53%|█████████████▊            |  ETA: 0:04:36[KCHAMP γ sweep (8 threads)  69%|█████████████████▉        |  ETA: 0:02:50[KCHAMP γ sweep (8 threads)  70%|██████████████████▎       |  ETA: 0:02:38[KCHAMP γ sweep (8 threads)  72%|██████████████████▊       |  ETA: 0:02:27[KCHAMP γ sweep (8 threads)  73%|███████████████████▏      |  ETA: 0:02:16[KCHAMP γ sweep (8 threads)  78%|████████████████████▎     |  ETA: 0:02:02[KCHAMP γ sweep (8 threads)  80%|████████████████████▊     |  ETA: 0:01:51[KCHAMP γ sweep (8 threads)  81%|█████████████████████▏    |  ETA: 0:01:41[KCHAMP γ sweep (8 threads)  83%|█████████████████████▌    |  ETA: 0:01:31[KCHAMP γ sweep (8 threads)  84%|██████████████████████    |  ETA: 0:01:21[KCHAMP γ sweep (8 threads)  88%|██████████████████████▊   |  ETA: 0:01:03[KCHAMP γ sweep (8 threads)  89%|███████████████████████▏  |  ETA: 0:01:01[KCHAMP γ sweep (8 threads)  91%|███████████████████████▌  |  ETA: 0:00:52[KCHAMP γ sweep (8 threads)  92%|████████████████████████  |  ETA: 0:00:42[KCHAMP γ sweep (8 threads)  94%|████████████████████████▍ |  ETA: 0:00:33[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:08:19[K
+┌ Info: Era 15 done
+│   seconds = 500.211545969
+│   d.W = 4626
+│   d.n_restored_components = 269
+│   d.k_eff_citer_min = 2.3619364017345985
+│   d.k_eff_citer_max = 137.99071458970093
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.23578747912619705
+│   d.n_dominant = 19
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 0:59:32[KCHAMP γ sweep (8 threads)   8%|██                        |  ETA: 0:22:41[KCHAMP γ sweep (8 threads)  11%|██▉                       |  ETA: 0:15:41[KCHAMP γ sweep (8 threads)  12%|███▎                      |  ETA: 0:13:29[KCHAMP γ sweep (8 threads)  14%|███▋                      |  ETA: 0:23:28[KCHAMP γ sweep (8 threads)  16%|████                      |  ETA: 0:20:45[KCHAMP γ sweep (8 threads)  22%|█████▊                    |  ETA: 0:13:45[KCHAMP γ sweep (8 threads)  27%|██████▉                   |  ETA: 0:15:55[KCHAMP γ sweep (8 threads)  28%|███████▎                  |  ETA: 0:14:44[KCHAMP γ sweep (8 threads)  30%|███████▊                  |  ETA: 0:13:39[KCHAMP γ sweep (8 threads)  45%|███████████▊              |  ETA: 0:09:17[KCHAMP γ sweep (8 threads)  47%|████████████▎             |  ETA: 0:08:43[KCHAMP γ sweep (8 threads)  48%|████████████▋             |  ETA: 0:08:11[KCHAMP γ sweep (8 threads)  50%|█████████████             |  ETA: 0:07:42[KCHAMP γ sweep (8 threads)  52%|█████████████▍            |  ETA: 0:09:01[KCHAMP γ sweep (8 threads)  53%|█████████████▊            |  ETA: 0:08:28[KCHAMP γ sweep (8 threads)  55%|██████████████▎           |  ETA: 0:07:57[KCHAMP γ sweep (8 threads)  56%|██████████████▋           |  ETA: 0:07:28[KCHAMP γ sweep (8 threads)  58%|███████████████           |  ETA: 0:07:01[KCHAMP γ sweep (8 threads)  59%|███████████████▌          |  ETA: 0:06:35[KCHAMP γ sweep (8 threads)  61%|███████████████▉          |  ETA: 0:06:10[KCHAMP γ sweep (8 threads)  64%|████████████████▋         |  ETA: 0:06:27[KCHAMP γ sweep (8 threads)  66%|█████████████████         |  ETA: 0:06:02[KCHAMP γ sweep (8 threads)  67%|█████████████████▌        |  ETA: 0:05:38[KCHAMP γ sweep (8 threads)  69%|█████████████████▉        |  ETA: 0:05:14[KCHAMP γ sweep (8 threads)  72%|██████████████████▊       |  ETA: 0:04:31[KCHAMP γ sweep (8 threads)  73%|███████████████████▏      |  ETA: 0:04:10[KCHAMP γ sweep (8 threads)  75%|███████████████████▌      |  ETA: 0:03:51[KCHAMP γ sweep (8 threads)  77%|███████████████████▉      |  ETA: 0:04:07[KCHAMP γ sweep (8 threads)  78%|████████████████████▎     |  ETA: 0:03:46[KCHAMP γ sweep (8 threads)  80%|████████████████████▊     |  ETA: 0:03:26[KCHAMP γ sweep (8 threads)  84%|██████████████████████    |  ETA: 0:02:29[KCHAMP γ sweep (8 threads)  86%|██████████████████████▍   |  ETA: 0:02:12[KCHAMP γ sweep (8 threads)  88%|██████████████████████▊   |  ETA: 0:01:55[KCHAMP γ sweep (8 threads)  89%|███████████████████████▏  |  ETA: 0:01:53[KCHAMP γ sweep (8 threads)  91%|███████████████████████▌  |  ETA: 0:01:35[KCHAMP γ sweep (8 threads)  92%|████████████████████████  |  ETA: 0:01:18[KCHAMP γ sweep (8 threads)  94%|████████████████████████▍ |  ETA: 0:01:01[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:15:22[K
+┌ Info: Era 16 done
+│   seconds = 922.437385256
+│   d.W = 5891
+│   d.n_restored_components = 250
+│   d.k_eff_citer_min = 1.6876518017704552
+│   d.k_eff_citer_max = 144.36310957473805
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.20787511587727392
+│   d.n_dominant = 19
+└   d.gamma_star = 0.11492063492063492
+CHAMP γ sweep (8 threads)   3%|▊                         |  ETA: 2:44:18[KCHAMP γ sweep (8 threads)   5%|█▎                        |  ETA: 1:47:53[KCHAMP γ sweep (8 threads)   6%|█▋                        |  ETA: 1:19:40[KCHAMP γ sweep (8 threads)  22%|█████▊                    |  ETA: 0:37:55[KCHAMP γ sweep (8 threads)  27%|██████▉                   |  ETA: 0:43:55[KCHAMP γ sweep (8 threads)  28%|███████▎                  |  ETA: 0:40:38[KCHAMP γ sweep (8 threads)  30%|███████▊                  |  ETA: 0:37:40[KCHAMP γ sweep (8 threads)  31%|████████▏                 |  ETA: 0:35:01[KCHAMP γ sweep (8 threads)  33%|████████▌                 |  ETA: 0:32:36[KCHAMP γ sweep (8 threads)  34%|█████████                 |  ETA: 0:30:25[KCHAMP γ sweep (8 threads)  36%|█████████▍                |  ETA: 0:28:24[KCHAMP γ sweep (8 threads)  39%|██████████▏               |  ETA: 0:33:01[KCHAMP γ sweep (8 threads)  41%|██████████▌               |  ETA: 0:30:59[KCHAMP γ sweep (8 threads)  42%|███████████               |  ETA: 0:29:04[KCHAMP γ sweep (8 threads)  44%|███████████▍              |  ETA: 0:27:17[KCHAMP γ sweep (8 threads)  45%|███████████▊              |  ETA: 0:25:37[KCHAMP γ sweep (8 threads)  61%|███████████████▉          |  ETA: 0:17:00[KCHAMP γ sweep (8 threads)  62%|████████████████▎         |  ETA: 0:15:55[KCHAMP γ sweep (8 threads)  64%|████████████████▋         |  ETA: 0:17:49[KCHAMP γ sweep (8 threads)  66%|█████████████████         |  ETA: 0:16:39[KCHAMP γ sweep (8 threads)  67%|█████████████████▌        |  ETA: 0:15:32[KCHAMP γ sweep (8 threads)  69%|█████████████████▉        |  ETA: 0:14:28[KCHAMP γ sweep (8 threads)  70%|██████████████████▎       |  ETA: 0:13:26[KCHAMP γ sweep (8 threads)  72%|██████████████████▊       |  ETA: 0:12:28[KCHAMP γ sweep (8 threads)  75%|███████████████████▌      |  ETA: 0:10:37[KCHAMP γ sweep (8 threads)  77%|███████████████████▉      |  ETA: 0:11:21[KCHAMP γ sweep (8 threads)  78%|████████████████████▎     |  ETA: 0:10:23[KCHAMP γ sweep (8 threads)  80%|████████████████████▊     |  ETA: 0:09:27[KCHAMP γ sweep (8 threads)  81%|█████████████████████▏    |  ETA: 0:08:34[KCHAMP γ sweep (8 threads)  83%|█████████████████████▌    |  ETA: 0:07:43[KCHAMP γ sweep (8 threads)  89%|███████████████████████▏  |  ETA: 0:05:12[KCHAMP γ sweep (8 threads)  91%|███████████████████████▌  |  ETA: 0:04:23[KCHAMP γ sweep (8 threads)  95%|████████████████████████▊ |  ETA: 0:02:05[KCHAMP γ sweep (8 threads)  97%|█████████████████████████▎|  ETA: 0:01:22[KCHAMP γ sweep (8 threads)  98%|█████████████████████████▋|  ETA: 0:00:40[KCHAMP γ sweep (8 threads) 100%|██████████████████████████| Time: 0:42:26[K
+┌ Info: Era 17 done
+│   seconds = 2546.880798365
+│   d.W = 9080
+│   d.n_restored_components = 346
+│   d.k_eff_citer_min = 1.7408016626616978
+│   d.k_eff_citer_max = 150.31796966161028
+│   d.k_eff_citer_monotone = false
+│   d.max_penalty_share = 0.20378524617085433
+│   d.n_dominant = 19
+└   d.gamma_star = 0.11492063492063492
+┌ Info: Summary complete
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/champ_sweep_summary.tsv"
+│   eras_written =
+│    7-element Vector{Int64}:
+│     11
+│     12
+│      ⋮
+└     17

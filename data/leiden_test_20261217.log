@@ -1,0 +1,31 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+Project community_detection_tools v0.1.0
+Status `/workspace/caffeine_citation/community_detection_tools/Project.toml`
+  [a93c6f00] DataFrames v1.8.2
+  [92933f4c] ProgressMeter v1.11.0
+  [37e2e46d] LinearAlgebra v1.11.0
+  [9a3f8284] Random v1.11.0
+  [2f01184e] SparseArrays v1.11.0
+  [8dfed614] Test v1.11.0
+Precompiling community_detection_tools...
+   2424.3 ms  ✓ community_detection_tools
+  1 dependency successfully precompiled in 3 seconds. 43 already precompiled.
+┌ Info: Test_leiden_tools
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files"
+│   CORPUS_ERAS =
+│    1-element Vector{Int64}:
+│     12
+└   nthreads = 1
+┌ Info: era 12
+│   vertices = 18256
+│   arcs = 17939
+│   components = 638
+│   largest_component_pct = 6.1
+│   communities = 659
+│   singleton_communities = 22
+│   modularity = 0.9939
+│   modularity_of_components = 0.9881
+│   gain_over_components = 0.0059
+└   seconds = 0.1
+Test Summary: | Pass  Total   Time
+leiden_tools  |   69     69  11.4s

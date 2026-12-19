@@ -3,10 +3,18 @@ graph_tool,3.9
 seed,20261217
 threads,1
 min_articles,5
-asinh_outcome,"FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']"
+asinh_outcome,OK
+asinh_groups_per_level,15 4 2 1
+asinh_nested_description_length,82022.31
+asinh_best_supported_groups,15
+asinh_fit_seconds,33.3
 binary_outcome,OK
 binary_groups_per_level,22 4 2 1
 binary_nested_description_length,50283.61
 binary_best_supported_groups,22
-binary_fit_seconds,7.1
-count_outcome,"FAILED: UserWarning: unrecognized keyword arguments: ['recs', 'rec_types']"
+binary_fit_seconds,7.2
+count_outcome,OK
+count_groups_per_level,35 7 2 1
+count_nested_description_length,114438.95
+count_best_supported_groups,35
+count_fit_seconds,64.6
