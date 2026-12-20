@@ -1,0 +1,151 @@
+  Activating project at `/workspace/caffeine_citation/community_detection_tools`
+┌ Info: Profiling era networks
+│   PAJEK_DIR = "/workspace/caffeine_citation/pajek_files/eras_7yr"
+└   N_ERAS = 18
+┌ Info: Era profiles written
+└   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/era_profiles.tsv"
+[ Info:   Era  1:      2 vertices,       1 arcs,     1 components, giant 100.0%,     1 citing,     0 both-degree,     1 restored  [below the screen]
+[ Info:   Era  2:     13 vertices,       9 arcs,     4 components, giant  46.2%,     5 citing,     1 both-degree,     3 restored  [below the screen]
+[ Info:   Era  3:     11 vertices,       7 arcs,     4 components, giant  36.4%,     4 citing,     0 both-degree,     3 restored  [below the screen]
+[ Info:   Era  4:     40 vertices,      31 arcs,     9 components, giant  25.0%,    10 citing,     0 both-degree,     5 restored  [below the screen]
+[ Info:   Era  5:     87 vertices,      76 arcs,    17 components, giant  24.1%,    23 citing,     2 both-degree,    12 restored  [below the screen]
+[ Info:   Era  6:     45 vertices,      38 arcs,     8 components, giant  17.8%,    10 citing,     1 both-degree,     1 restored  [below the screen]
+[ Info:   Era  7:    122 vertices,     121 arcs,    21 components, giant  27.9%,    43 citing,     5 both-degree,    11 restored  [below the screen]
+[ Info:   Era  8:    145 vertices,     149 arcs,    17 components, giant  30.3%,    39 citing,     9 both-degree,     5 restored  [below the screen]
+[ Info:   Era  9:    300 vertices,     294 arcs,    39 components, giant  32.3%,    66 citing,     8 both-degree,    19 restored  [below the screen]
+[ Info:   Era 10:   1094 vertices,    1464 arcs,    47 components, giant  75.0%,   192 citing,    46 both-degree,    28 restored  [viable]
+[ Info:   Era 11:   2629 vertices,    3889 arcs,    91 components, giant  81.0%,   518 citing,   179 both-degree,    44 restored  [viable]
+[ Info:   Era 12:   4268 vertices,    6361 arcs,   127 components, giant  87.2%,   897 citing,   297 both-degree,    77 restored  [viable]
+[ Info:   Era 13:  10479 vertices,   15637 arcs,   186 components, giant  88.1%,  1627 citing,   484 both-degree,    89 restored  [viable]
+[ Info:   Era 14:  27380 vertices,   44575 arcs,   516 components, giant  89.2%,  4244 citing,  1345 both-degree,   243 restored  [viable]
+[ Info:   Era 15:  32848 vertices,   49263 arcs,   534 components, giant  90.3%,  4626 citing,  1676 both-degree,   269 restored  [viable]
+[ Info:   Era 16:  45508 vertices,   67081 arcs,   608 components, giant  91.3%,  5891 citing,  2516 both-degree,   250 restored  [viable]
+[ Info:   Era 17:  76070 vertices,  113008 arcs,   857 components, giant  91.9%,  9080 citing,  4185 both-degree,   346 restored  [viable]
+[ Info:   Era 18:   3001 vertices,    2598 arcs,   534 components, giant  26.7%,   856 citing,   105 both-degree,   362 restored  [below the screen]
+┌ Info: Viable eras
+│   n = 8
+│   eras = 8-element Vector{Int64}: …
+│   MIN_GIANT_VERTICES = 500
+└   MIN_GIANT_SHARE = 0.5
+┌ Info: Calibration
+│   spec = "alpha1.00_g120_e14"
+│   alpha = 1.0
+│   anchor_g = 120.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 35.36666666666667
+│   tolerance = 0.1
+│   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g120_e14"
+└   fine_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+[ Info:   Era 11: target k_eff    4.32  gamma  0.08  sweep    4.38 ( +1.4%)  written    4.38 ( +1.4%)  met true  at_bound false  within [0.05, 0.08]
+[ Info:           gamma 0.0822 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 12: target k_eff    7.48  gamma  0.33  sweep    7.43 ( -0.6%)  written    7.43 ( -0.6%)  met true  at_bound false  within [0.30, 0.41]
+[ Info:           gamma 0.3311 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 13: target k_eff   13.56  gamma  0.56  sweep   13.51 ( -0.3%)  written   13.51 ( -0.3%)  met true  at_bound false  within [0.53, 0.61]
+[ Info:           gamma 0.5644 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 14: target k_eff   35.37  gamma  1.73  sweep   34.73 ( -1.8%)  written   34.73 ( -1.8%)  met true  at_bound false  within [1.63, 2.01]
+[ Info:   Era 15: target k_eff   38.55  gamma  1.44  sweep   37.13 ( -3.7%)  written   37.13 ( -3.7%)  met true  at_bound false  within [1.25, 1.54]
+[ Info:   Era 16: target k_eff   49.09  gamma  1.73  sweep   50.39 ( +2.7%)  written   50.39 ( +2.7%)  met true  at_bound false  within [1.44, 1.82]
+[ Info:   Era 17: target k_eff   75.67  gamma  3.06  sweep   76.08 ( +0.5%)  written   76.08 ( +0.5%)  met true  at_bound false  within [2.87, 3.34]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g120_e14/calibration_alpha1.00_g120_e14.tsv"
+│   eras_written = 7-element Vector{Int64}: …
+│   n_met = 7
+└   n_at_bound = 0
+┌ Info: Calibration
+│   spec = "alpha0.50_g120_e14"
+│   alpha = 0.5
+│   anchor_g = 120.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 35.36666666666667
+│   tolerance = 0.1
+│   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha0.50_g120_e14"
+└   fine_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+[ Info:   Era 11: target k_eff   12.36  gamma  0.52  sweep   10.88 (-11.9%)  written   10.88 (-11.9%)  met false  at_bound false  within [ NaN,  NaN]
+[ Info:           gamma 0.5178 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 12: target k_eff   16.26  gamma  0.94  sweep   16.26 ( +0.0%)  written   16.26 ( +0.0%)  met true  at_bound false  within [0.75, 0.95]
+[ Info:           gamma 0.9378 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 13: target k_eff   21.90  gamma  0.97  sweep   21.89 ( -0.1%)  written   21.89 ( -0.1%)  met true  at_bound false  within [0.75, 1.00]
+[ Info:           gamma 0.9689 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 14: target k_eff   35.37  gamma  1.73  sweep   34.73 ( -1.8%)  written   34.73 ( -1.8%)  met true  at_bound false  within [1.63, 2.01]
+[ Info:   Era 15: target k_eff   36.92  gamma  1.44  sweep   37.13 ( +0.6%)  written   37.13 ( +0.6%)  met true  at_bound false  within [1.16, 1.44]
+[ Info:   Era 16: target k_eff   41.67  gamma  1.35  sweep   43.55 ( +4.5%)  written   43.55 ( +4.5%)  met true  at_bound false  within [1.25, 1.35]
+[ Info:   Era 17: target k_eff   51.73  gamma  2.30  sweep   53.25 ( +2.9%)  written   53.25 ( +2.9%)  met true  at_bound false  within [2.01, 2.30]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha0.50_g120_e14/calibration_alpha0.50_g120_e14.tsv"
+│   eras_written = 7-element Vector{Int64}: …
+│   n_met = 6
+└   n_at_bound = 0
+┌ Info: Calibration
+│   spec = "alpha0.00_g120_e14"
+│   alpha = 0.0
+│   anchor_g = 120.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 35.36666666666667
+│   tolerance = 0.1
+│   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha0.00_g120_e14"
+└   fine_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+[ Info:   Era 11: target k_eff   35.37  gamma  1.73  sweep   35.31 ( -0.2%)  written   35.31 ( -0.2%)  met true  at_bound false  within [1.54, 2.01]
+[ Info:   Era 12: target k_eff   35.37  gamma  1.54  sweep   33.74 ( -4.6%)  written   33.74 ( -4.6%)  met true  at_bound false  within [1.54, 1.82]
+[ Info:   Era 13: target k_eff   35.37  gamma  1.44  sweep   33.74 ( -4.6%)  written   33.74 ( -4.6%)  met true  at_bound false  within [1.35, 1.63]
+[ Info:   Era 14: target k_eff   35.37  gamma  1.73  sweep   34.73 ( -1.8%)  written   34.73 ( -1.8%)  met true  at_bound false  within [1.63, 2.01]
+[ Info:   Era 15: target k_eff   35.37  gamma  1.25  sweep   35.47 ( +0.3%)  written   35.47 ( +0.3%)  met true  at_bound false  within [0.97, 1.44]
+[ Info:   Era 16: target k_eff   35.37  gamma  1.06  sweep   35.28 ( -0.3%)  written   35.28 ( -0.3%)  met true  at_bound false  within [0.97, 1.25]
+[ Info:   Era 17: target k_eff   35.37  gamma  1.35  sweep   36.23 ( +2.4%)  written   36.23 ( +2.4%)  met true  at_bound false  within [1.25, 1.44]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha0.00_g120_e14/calibration_alpha0.00_g120_e14.tsv"
+│   eras_written = 7-element Vector{Int64}: …
+│   n_met = 7
+└   n_at_bound = 0
+┌ Info: Calibration
+│   spec = "alpha1.00_g90_e14"
+│   alpha = 1.0
+│   anchor_g = 90.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 47.15555555555556
+│   tolerance = 0.1
+│   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g90_e14"
+└   fine_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+[ Info:   Era 11: target k_eff    5.76  gamma  0.18  sweep    5.79 ( +0.5%)  written    5.79 ( +0.5%)  met true  at_bound false  within [0.11, 0.21]
+[ Info:           gamma 0.1756 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 12: target k_eff    9.97  gamma  0.47  sweep    9.78 ( -1.8%)  written    9.78 ( -1.8%)  met true  at_bound false  within [0.44, 0.56]
+[ Info:           gamma 0.4711 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 13: target k_eff   18.08  gamma  0.74  sweep   18.28 ( +1.1%)  written   18.28 ( +1.1%)  met true  at_bound false  within [0.64, 0.87]
+[ Info:           gamma 0.7356 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 14: target k_eff   47.16  gamma  2.49  sweep   46.98 ( -0.4%)  written   46.98 ( -0.4%)  met true  at_bound false  within [2.20, 2.68]
+[ Info:   Era 15: target k_eff   51.40  gamma  2.01  sweep   52.25 ( +1.6%)  written   52.25 ( +1.6%)  met true  at_bound false  within [1.82, 2.20]
+[ Info:   Era 16: target k_eff   65.46  gamma  2.49  sweep   67.46 ( +3.1%)  written   67.46 ( +3.1%)  met true  at_bound false  within [2.11, 2.58]
+[ Info:   Era 17: target k_eff  100.89  gamma  4.20  sweep  101.69 ( +0.8%)  written  101.69 ( +0.8%)  met true  at_bound false  within [3.91, 4.39]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g90_e14/calibration_alpha1.00_g90_e14.tsv"
+│   eras_written = 7-element Vector{Int64}: …
+│   n_met = 7
+└   n_at_bound = 0
+┌ Info: Calibration
+│   spec = "alpha1.00_g160_e14"
+│   alpha = 1.0
+│   anchor_g = 160.0
+│   anchor_era = 14
+│   W_ref = 4244.0
+│   k_ref = 26.525
+│   tolerance = 0.1
+│   spec_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g160_e14"
+└   fine_dir = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_1.0_n64"
+[ Info:   Era 11: target k_eff    3.24  gamma  0.04  sweep    3.48 ( +7.5%)  written    3.48 ( +7.5%)  met true  at_bound false  within [0.04, 0.04]
+[ Info:           gamma 0.0356 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 12: target k_eff    5.61  gamma  0.25  sweep    5.88 ( +4.9%)  written    5.88 ( +4.9%)  met true  at_bound false  within [0.25, 0.25]
+[ Info:           gamma 0.2533 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 13: target k_eff   10.17  gamma  0.42  sweep   10.18 ( +0.1%)  written   10.18 ( +0.1%)  met true  at_bound false  within [0.30, 0.50]
+[ Info:           gamma 0.4244 taken from the finer grid gamma_0.02_1.0_n64
+[ Info:   Era 14: target k_eff   26.52  gamma  1.06  sweep   26.06 ( -1.8%)  written   26.06 ( -1.8%)  met true  at_bound false  within [1.06, 1.06]
+[ Info:   Era 15: target k_eff   28.91  gamma  0.87  sweep   28.67 ( -0.8%)  written   28.67 ( -0.8%)  met true  at_bound false  within [0.78, 1.06]
+[ Info:   Era 16: target k_eff   36.82  gamma  1.16  sweep   35.81 ( -2.7%)  written   35.81 ( -2.7%)  met true  at_bound false  within [0.97, 1.25]
+[ Info:   Era 17: target k_eff   56.75  gamma  2.49  sweep   58.61 ( +3.3%)  written   58.61 ( +3.3%)  met true  at_bound false  within [2.30, 2.77]
+┌ Info: Calibration table written
+│   path = "/workspace/caffeine_citation/pajek_files/champ_sweep_7yr/gamma_0.02_6.0_n64/specifications/alpha1.00_g160_e14/calibration_alpha1.00_g160_e14.tsv"
+│   eras_written = 7-element Vector{Int64}: …
+│   n_met = 7
+└   n_at_bound = 0
